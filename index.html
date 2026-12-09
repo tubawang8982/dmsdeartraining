@@ -1,0 +1,2414 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>音樂基礎與管弦聽力訓練測驗系統</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            studio: {
+              950: '#090d16',
+              900: '#0f172a',
+              850: '#162033',
+              800: '#1e293b',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #f1f5f9;
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+    }
+    @keyframes soundBar {
+      0%, 100% { transform: scaleY(0.25); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      transform-origin: center;
+      animation: soundBar 0.65s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(1) { animation-delay: 0.0s; }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+
+    /* 自訂捲軸樣式 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- 畫面 1：首頁模式選擇與登入畫面 (Landing & Mode Selection Screen)       -->
+  <!-- ===================================================================== -->
+  <div id="screen-login" class="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
+    <div class="w-full max-w-5xl bg-slate-900/95 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden backdrop-blur-xl">
+      
+      <!-- 頂部品牌標題與音源狀態列 -->
+      <div class="bg-gradient-to-r from-indigo-950 via-slate-900 to-slate-900 border-b border-slate-800 p-6 sm:p-8">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-bold">
+                EAR TRAINING STUDIO • 音樂基礎聽力系統
+              </span>
+              <span id="piano-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold">
+                <span id="piano-status-dot" class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                <span id="piano-status-text">鋼琴音源：點擊試聽啟動平台鋼琴</span>
+              </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+              音樂基礎與管弦聽力訓練測驗系統
+            </h1>
+          </div>
+
+          <!-- 測試平台鋼琴與雲端管弦樂音色列 -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" id="btn-test-sound"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-amber-300 font-semibold text-xs sm:text-sm transition shadow-lg">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              </svg>
+              <span id="test-sound-label">測試平台鋼琴</span>
+            </button>
+
+            <!-- 24種管弦樂器音源模式與即時試聽器 -->
+            <div class="inline-flex flex-wrap items-center gap-1.5 bg-slate-950/90 border border-slate-700 rounded-2xl p-1.5 shadow-lg">
+              <select id="select-orchestra-source" aria-label="選擇管弦樂音源模式"
+                class="bg-slate-900 text-indigo-300 border border-slate-700 text-xs font-bold px-2.5 py-1.5 rounded-xl focus:outline-none">
+                <option value="relative_audio">🌐 GitHub 音色庫 (./audio/)</option>
+                <option value="local_folder">📂 測試本機音檔資料夾</option>
+              </select>
+              <input type="file" id="input-local-audio-files" multiple accept="audio/*" class="hidden" />
+              <select id="select-preview-instrument" aria-label="選擇管弦樂器試聽"
+                class="bg-transparent text-slate-200 text-xs sm:text-sm font-medium px-2.5 py-1.5 rounded-xl focus:outline-none">
+                <!-- 由 JS 填入 24 種樂器 -->
+              </select>
+              <button type="button" id="btn-test-orchestra"
+                class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm transition whitespace-nowrap">
+                試聽管弦樂
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 首頁試聽狀態提示條 -->
+        <div id="home-audio-banner" class="hidden mt-3 p-3.5 rounded-2xl bg-slate-950/95 border border-indigo-500/40 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span id="home-audio-status" class="text-amber-300 font-semibold">準備播放管弦樂音檔...</span>
+            <button type="button" id="btn-home-stop-audio" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 font-bold">停止試聽</button>
+          </div>
+        </div>
+
+        <!-- 雙模式切換分頁標籤 -->
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950/80 p-1.5 rounded-2xl border border-slate-800">
+          <button type="button" id="tab-mode-exam"
+            class="py-3 px-4 rounded-xl bg-indigo-600 text-white font-bold text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2.5">
+            <span>🎓 模式 A：正式綜合測驗（50 題）</span>
+          </button>
+          <button type="button" id="tab-mode-practice"
+            class="py-3 px-4 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 font-bold text-sm sm:text-base transition flex items-center justify-center gap-2.5">
+            <span>🎯 模式 B：分類練習模式（單科 20 題特訓）</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- 面板 A：正式測驗模式 (50 題綜合評量)                                -->
+      <!-- ================================================================= -->
+      <div id="panel-mode-exam" class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- 左側：測驗結構總覽表 (7 cols) -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-200 flex items-center gap-2">
+              <span class="w-1.5 h-5 rounded-full bg-indigo-500"></span>
+              正式測驗配分架構（滿分 100 分）
+            </h2>
+            <span class="text-xs font-medium text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-lg">
+              每題 2 分 • 答錯不倒扣
+            </span>
+          </div>
+
+          <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/60">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-900/80 text-slate-400 text-xs uppercase">
+                  <th class="py-3 px-4">題號區間</th>
+                  <th class="py-3 px-4">評量項目</th>
+                  <th class="py-3 px-4">音源與題目設計說明</th>
+                  <th class="py-3 px-4 text-right">配分</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/80 text-slate-300">
+                <tr class="hover:bg-slate-800/30 transition">
+                  <td class="py-3 px-4 font-mono text-indigo-400 font-semibold whitespace-nowrap">第 01–10 題</td>
+                  <td class="py-3 px-4 font-bold text-white whitespace-nowrap">音高辨別</td>
+                  <td class="py-3 px-4 text-xs text-slate-400">平台鋼琴先給基準音 C4，辨識橫跨兩個八度（C3–C5）目標音高</td>
+                  <td class="py-3 px-4 text-right font-mono text-amber-300 whitespace-nowrap">20 分</td>
+                </tr>
+                <tr class="hover:bg-slate-800/30 transition">
+                  <td class="py-3 px-4 font-mono text-indigo-400 font-semibold whitespace-nowrap">第 11–20 題</td>
+                  <td class="py-3 px-4 font-bold text-white whitespace-nowrap">音程辨別</td>
+                  <td class="py-3 px-4 text-xs text-slate-400">平台鋼琴旋律上行＋和聲齊響（小二度至完全八度）</td>
+                  <td class="py-3 px-4 text-right font-mono text-amber-300 whitespace-nowrap">20 分</td>
+                </tr>
+                <tr class="hover:bg-slate-800/30 transition">
+                  <td class="py-3 px-4 font-mono text-indigo-400 font-semibold whitespace-nowrap">第 21–30 題</td>
+                  <td class="py-3 px-4 font-bold text-white whitespace-nowrap">管弦樂音色</td>
+                  <td class="py-3 px-4 text-xs text-slate-400">24 種真實管弦樂器音色庫隨機抽題（每題播放 20 秒）</td>
+                  <td class="py-3 px-4 text-right font-mono text-amber-300 whitespace-nowrap">20 分</td>
+                </tr>
+                <tr class="hover:bg-slate-800/30 transition">
+                  <td class="py-3 px-4 font-mono text-indigo-400 font-semibold whitespace-nowrap">第 31–40 題</td>
+                  <td class="py-3 px-4 font-bold text-white whitespace-nowrap">節奏辨別</td>
+                  <td class="py-3 px-4 text-xs text-slate-400">平台鋼琴預備拍＋4/4 拍、5/8 拍與 7/8 拍混合拍子節奏型</td>
+                  <td class="py-3 px-4 text-right font-mono text-amber-300 whitespace-nowrap">20 分</td>
+                </tr>
+                <tr class="hover:bg-slate-800/30 transition">
+                  <td class="py-3 px-4 font-mono text-indigo-400 font-semibold whitespace-nowrap">第 41–50 題</td>
+                  <td class="py-3 px-4 font-bold text-white whitespace-nowrap">和弦辨別</td>
+                  <td class="py-3 px-4 text-xs text-slate-400">平台鋼琴分解琶音＋柱式齊響（三和弦、七和弦、減七、半減七）</td>
+                  <td class="py-3 px-4 text-right font-mono text-amber-300 whitespace-nowrap">20 分</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rounded-2xl bg-indigo-950/30 border border-indigo-500/20 p-4 text-xs text-slate-300 space-y-1.5 leading-relaxed">
+            <p class="font-bold text-indigo-300">🎧 操作與快捷鍵提示：</p>
+            <ul class="list-disc list-inside space-y-1 text-slate-400">
+              <li>管弦樂題目每題最長播放 <strong>20 秒</strong>，支援中途停止與重播。</li>
+              <li>鍵盤快捷鍵：<kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">空白鍵</kbd> 播放/停止、<kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">1–4</kbd> 選擇答案、<kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">← / →</kbd> 切換題目。</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 右側：考生資料輸入表單 (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col justify-between bg-slate-950/70 border border-slate-800 rounded-2xl p-6">
+          <form id="login-form" class="space-y-5" novalidate>
+            <div>
+              <h2 class="text-lg font-bold text-white">正式測驗考生登入</h2>
+              <p class="text-xs text-slate-400 mt-1">請輸入學號與姓名以建立本次 50 題隨機測驗試卷</p>
+            </div>
+
+            <div>
+              <label for="input-student-id" class="block text-sm font-semibold text-slate-300 mb-1.5">
+                學號 (Student ID) <span class="text-rose-400">*</span>
+              </label>
+              <input type="text" id="input-student-id" placeholder="例如：B11209001" autocomplete="off"
+                class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition font-mono" />
+            </div>
+
+            <div>
+              <label for="input-student-name" class="block text-sm font-semibold text-slate-300 mb-1.5">
+                姓名 (Full Name) <span class="text-rose-400">*</span>
+              </label>
+              <input type="text" id="input-student-name" placeholder="請輸入您的真實姓名" autocomplete="off"
+                class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+            </div>
+
+            <div id="login-error-box" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/40 px-4 py-3 text-xs text-rose-300 font-medium">
+              請務必填寫「學號」與「姓名」後再開始正式測驗！
+            </div>
+
+            <div class="pt-2">
+              <button type="submit"
+                class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2">
+                <span>開始正式測驗 (50 題)</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </button>
+            </div>
+          </form>
+
+          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-500">
+            <span>24 種管弦樂庫已載入</span>
+            <span>Salamander Grand Piano</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- 面板 B：分類練習模式 (單科 20 題特訓)                                -->
+      <!-- ================================================================= -->
+      <div id="panel-mode-practice" class="hidden p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-white">分類練習模式（單一類別 20 題連練）</h2>
+            <p class="text-sm text-slate-400 mt-1">
+              無需輸入學號，請直接點選下方任一聽力項目，系統將立即生成 <strong>20 道</strong>該類別單選題，送出後即時顯示正確答案與重聽檢討。
+            </p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold shrink-0">
+            單科特訓 • 每回 20 題 • 四選一
+          </span>
+        </div>
+
+        <!-- 五大練習類別卡片 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <!-- 1. 音高 -->
+          <button type="button" data-practice-cat="pitch"
+            class="practice-cat-card group text-left p-5 rounded-2xl bg-slate-950/80 hover:bg-indigo-950/40 border border-slate-800 hover:border-indigo-500 transition-all flex flex-col justify-between gap-4 shadow-lg">
+            <div>
+              <div class="w-11 h-11 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 flex items-center justify-center text-xl font-bold mb-3 group-hover:scale-110 transition">
+                🎹
+              </div>
+              <h3 class="text-lg font-extrabold text-white group-hover:text-indigo-300 transition">1. 音高辨別</h3>
+              <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                平台鋼琴基準音 C4 對照，音域橫跨兩個八度（C3–C5）（20 題）。
+              </p>
+            </div>
+            <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold text-indigo-400 group-hover:text-amber-300">
+              <span>開始 20 題練習</span>
+              <span>→</span>
+            </div>
+          </button>
+
+          <!-- 2. 音程 -->
+          <button type="button" data-practice-cat="interval"
+            class="practice-cat-card group text-left p-5 rounded-2xl bg-slate-950/80 hover:bg-indigo-950/40 border border-slate-800 hover:border-indigo-500 transition-all flex flex-col justify-between gap-4 shadow-lg">
+            <div>
+              <div class="w-11 h-11 rounded-2xl bg-sky-500/15 border border-sky-500/30 text-sky-300 flex items-center justify-center text-xl font-bold mb-3 group-hover:scale-110 transition">
+                🎼
+              </div>
+              <h3 class="text-lg font-extrabold text-white group-hover:text-sky-300 transition">2. 音程辨別</h3>
+              <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                平台鋼琴旋律上行＋和聲齊響，涵蓋小二度至完全八度（20 題）。
+              </p>
+            </div>
+            <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold text-sky-400 group-hover:text-amber-300">
+              <span>開始 20 題練習</span>
+              <span>→</span>
+            </div>
+          </button>
+
+          <!-- 3. 管弦樂音色 -->
+          <button type="button" data-practice-cat="timbre"
+            class="practice-cat-card group text-left p-5 rounded-2xl bg-slate-950/80 hover:bg-indigo-950/40 border border-slate-800 hover:border-amber-500 transition-all flex flex-col justify-between gap-4 shadow-lg">
+            <div>
+              <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center justify-center text-xl font-bold mb-3 group-hover:scale-110 transition">
+                🎻
+              </div>
+              <h3 class="text-lg font-extrabold text-white group-hover:text-amber-300 transition">3. 管弦樂音色</h3>
+              <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                24 種木管、銅管、弦樂與敲擊樂真實音色庫，每題播放 20 秒（20 題）。
+              </p>
+            </div>
+            <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold text-amber-400">
+              <span>開始 20 題練習</span>
+              <span>→</span>
+            </div>
+          </button>
+
+          <!-- 4. 節奏 -->
+          <button type="button" data-practice-cat="rhythm"
+            class="practice-cat-card group text-left p-5 rounded-2xl bg-slate-950/80 hover:bg-indigo-950/40 border border-slate-800 hover:border-emerald-500 transition-all flex flex-col justify-between gap-4 shadow-lg">
+            <div>
+              <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center justify-center text-xl font-bold mb-3 group-hover:scale-110 transition">
+                🥁
+              </div>
+              <h3 class="text-lg font-extrabold text-white group-hover:text-emerald-300 transition">4. 節奏辨別</h3>
+              <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                平台鋼琴預備拍＋4/4 拍、5/8 拍與 7/8 拍單小節節奏型（20 題）。
+              </p>
+            </div>
+            <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold text-emerald-400 group-hover:text-amber-300">
+              <span>開始 20 題練習</span>
+              <span>→</span>
+            </div>
+          </button>
+
+          <!-- 5. 和弦 -->
+          <button type="button" data-practice-cat="chord"
+            class="practice-cat-card group text-left p-5 rounded-2xl bg-slate-950/80 hover:bg-indigo-950/40 border border-slate-800 hover:border-purple-500 transition-all flex flex-col justify-between gap-4 shadow-lg">
+            <div>
+              <div class="w-11 h-11 rounded-2xl bg-purple-500/15 border border-purple-500/30 text-purple-300 flex items-center justify-center text-xl font-bold mb-3 group-hover:scale-110 transition">
+                🎶
+              </div>
+              <h3 class="text-lg font-extrabold text-white group-hover:text-purple-300 transition">5. 和弦辨別</h3>
+              <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                平台鋼琴分解琶音＋柱式齊響，含三和弦、七和弦、減七與半減七（20 題）。
+              </p>
+            </div>
+            <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold text-purple-400 group-hover:text-amber-300">
+              <span>開始 20 題練習</span>
+              <span>→</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- 24 種管弦樂音色庫一覽提示 -->
+        <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-4 text-xs text-slate-400">
+          <div class="font-bold text-slate-200 mb-2">📚 內建 24 種管弦樂音色庫編制一覽：</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 leading-relaxed">
+            <div><span class="text-indigo-400 font-bold">木管組：</span>短笛、長笛、雙簧管、英國管、降B調單簧管、低音單簧管、低音管、薩氏管</div>
+            <div><span class="text-amber-400 font-bold">銅管組：</span>法國號、降B調小號、長號、粗管上低音號、低音號</div>
+            <div><span class="text-emerald-400 font-bold">弦樂組：</span>小提琴、中提琴、大提琴、低音提琴</div>
+            <div><span class="text-rose-400 font-bold">敲擊組：</span>定音鼓、大鼓、小鼓、鐘琴、高音木琴、馬林巴琴、鋼片琴</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 畫面 2：線上聽力測驗 / 分類練習作答介面 (Active Quiz / Practice Screen)  -->
+  <!-- ===================================================================== -->
+  <div id="screen-quiz" class="hidden flex-1 flex flex-col">
+    <!-- 頂部固定狀態列 -->
+    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- 模式與考生資訊 -->
+        <div class="flex items-center gap-3">
+          <button type="button" id="btn-back-home" title="返回首頁"
+            class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-300 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+          </button>
+          <div>
+            <div class="flex items-center gap-2 text-sm font-bold text-white">
+              <span id="display-mode-badge" class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-xs">正式測驗</span>
+              <span id="display-student-name">王小明</span>
+              <span id="display-student-id" class="font-mono text-indigo-300 text-xs bg-indigo-500/10 px-2 py-0.5 rounded-md border border-indigo-500/20">B11209001</span>
+            </div>
+            <p id="display-subtitle" class="text-xs text-slate-400">音樂基礎與管弦聽力測驗 • 每題 2 分</p>
+          </div>
+        </div>
+
+        <!-- 進度統計與交卷按鈕 -->
+        <div class="flex items-center gap-3 sm:gap-5">
+          <div class="hidden sm:flex items-center gap-3 text-xs">
+            <div class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700">
+              <span class="text-slate-400">題號：</span>
+              <span id="header-current-q" class="font-bold text-white font-mono">1 / 50</span>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700">
+              <span class="text-slate-400">已作答：</span>
+              <span id="header-answered-count" class="font-bold text-amber-400 font-mono">0 / 50</span>
+            </div>
+          </div>
+
+          <button type="button" id="btn-submit-exam"
+            class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span id="btn-submit-label">交卷並查看成績</span>
+          </button>
+        </div>
+      </div>
+      <!-- 細進度條 -->
+      <div class="w-full h-1 bg-slate-800">
+        <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-amber-400 transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </header>
+
+    <!-- 主作答區容器 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- 左側／中央：題目卡片與音訊播放器 (8 cols) -->
+      <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-xl">
+        <!-- 題號與類別標籤 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-5 border-b border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span id="q-number-badge" class="px-3.5 py-1 rounded-xl bg-indigo-600 text-white font-extrabold text-sm font-mono">
+              第 1 題
+            </span>
+            <span id="q-category-badge" class="px-3 py-1 rounded-xl bg-slate-800 border border-slate-700 text-amber-300 text-xs font-bold">
+              音高辨別
+            </span>
+          </div>
+          <span id="q-points-badge" class="text-xs text-slate-400 font-medium">單選題 • 2 分</span>
+        </div>
+
+        <!-- 題目敘述 -->
+        <div class="mt-6">
+          <h2 id="q-prompt-text" class="text-lg sm:text-xl font-bold text-white leading-relaxed">
+            先聽取平台鋼琴基準音 C4 (Do)，請辨別接著響起的目標音高為何？
+          </h2>
+          <p id="q-sub-hint" class="text-xs sm:text-sm text-slate-400 mt-1.5">
+            提示：點擊下方播放按鈕聆聽題目音訊，可重複播放確認細節。
+          </p>
+        </div>
+
+        <!-- 音訊播放控制面板 -->
+        <div class="mt-6 p-5 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-4">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5 w-full sm:w-auto">
+              <button type="button" id="btn-play-audio"
+                class="flex-1 sm:flex-initial px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-base shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-3">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <span id="play-btn-text">播放題目音訊</span>
+              </button>
+
+              <!-- 停止播放按鈕 -->
+              <button type="button" id="btn-stop-audio"
+                class="hidden px-4 py-3.5 rounded-2xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 font-bold text-sm transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <rect x="6" y="6" width="12" height="12" rx="2" />
+                </svg>
+                <span>停止播放</span>
+              </button>
+            </div>
+
+            <!-- 動態音波視覺條與狀態文字 -->
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-center sm:justify-end">
+              <div id="audio-visualizer" class="flex items-center gap-1 h-6 opacity-40 transition-opacity">
+                <span class="wave-bar w-1 h-5 bg-indigo-400 rounded-full" style="animation-play-state: paused;"></span>
+                <span class="wave-bar w-1 h-5 bg-amber-400 rounded-full" style="animation-play-state: paused;"></span>
+                <span class="wave-bar w-1 h-5 bg-indigo-400 rounded-full" style="animation-play-state: paused;"></span>
+                <span class="wave-bar w-1 h-5 bg-emerald-400 rounded-full" style="animation-play-state: paused;"></span>
+                <span class="wave-bar w-1 h-5 bg-amber-400 rounded-full" style="animation-play-state: paused;"></span>
+              </div>
+              <span id="audio-status-text" class="text-xs font-medium text-slate-400">尚未播放</span>
+            </div>
+          </div>
+
+          <!-- 管弦樂專屬：20 秒倒數計時器 -->
+          <div id="orchestra-timer-box" class="hidden pt-3 border-t border-slate-800/80 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span id="orchestra-stream-badge" class="text-amber-300 font-bold flex items-center gap-1.5">
+                <span>🎻 管弦樂團實錄音色（每題播放 20 秒）</span>
+              </span>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btn-orch-synth-fallback"
+                  class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-semibold">
+                  改用離線合成備援
+                </button>
+                <span id="orchestra-time-label" class="font-mono font-bold text-slate-200">00:00 / 00:20</span>
+              </div>
+            </div>
+
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="orchestra-progress-fill" class="h-full bg-gradient-to-r from-amber-400 to-indigo-500 transition-all duration-100" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 四選一作答按鈕群 -->
+        <div id="options-container" class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- 由 JS 動態生成 A, B, C, D 選項 -->
+        </div>
+
+        <!-- 上一題 / 下一題導覽按鈕 -->
+        <div class="mt-8 pt-5 border-t border-slate-800 flex items-center justify-between gap-4">
+          <button type="button" id="btn-prev-q"
+            class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-semibold text-sm transition flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>上一題</span>
+          </button>
+
+          <span class="text-xs text-slate-500 hidden sm:inline">選擇答案後可按「下一題」或點擊右側題號跳轉</span>
+
+          <button type="button" id="btn-next-q"
+            class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-semibold text-sm transition flex items-center gap-2">
+            <span>下一題</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 右側：題號快速導覽面板 (4 cols) -->
+      <aside class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-bold text-white">題目總覽與快速跳題</h3>
+          <div class="flex items-center gap-2 text-[11px] text-slate-400">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600"></span>目前</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/30 border border-emerald-500/60"></span>已答</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-800 border border-slate-700"></span>未答</span>
+          </div>
+        </div>
+
+        <div id="question-nav-groups" class="space-y-4 max-h-[62vh] overflow-y-auto pr-1">
+          <!-- 由 JS 依模式動態生成題號按鈕 -->
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 畫面 3：即時成績與逐題詳解畫面 (Results & Answer Key Screen)            -->
+  <!-- ===================================================================== -->
+  <div id="screen-results" class="hidden flex-1 py-8 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto space-y-6">
+      
+      <!-- 成績總覽卡片 -->
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-800">
+          <div>
+            <span id="res-mode-pill" class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold mb-2">
+              測驗已完成 • 系統自動閱卷報告
+            </span>
+            <h1 id="res-main-title" class="text-2xl sm:text-3xl font-extrabold text-white">
+              聽力測驗成績單與逐題標準答案
+            </h1>
+            <div id="res-student-meta" class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-sm text-slate-400">
+              <span>學號：<strong id="res-student-id" class="text-slate-200 font-mono">-</strong></span>
+              <span>姓名：<strong id="res-student-name" class="text-slate-200">-</strong></span>
+              <span>完成時間：<strong id="res-timestamp" class="text-slate-300 font-mono text-xs">-</strong></span>
+            </div>
+          </div>
+
+          <!-- 總分展示框 -->
+          <div class="flex items-center gap-5 bg-slate-950 border border-slate-800 rounded-2xl px-6 py-4">
+            <div>
+              <div id="res-score-label" class="text-xs font-semibold text-slate-400 uppercase tracking-wider">總得分 (Total Score)</div>
+              <div class="flex items-baseline gap-1.5 mt-0.5">
+                <span id="res-total-score" class="text-4xl sm:text-5xl font-black text-amber-400 font-mono">0</span>
+                <span id="res-max-score" class="text-base text-slate-500 font-bold">/ 100 分</span>
+              </div>
+            </div>
+            <div class="h-12 w-px bg-slate-800"></div>
+            <div class="text-xs space-y-1">
+              <div class="text-emerald-400 font-bold">答對：<span id="res-correct-count" class="font-mono">0</span> 題</div>
+              <div class="text-rose-400 font-bold">答錯/未答：<span id="res-wrong-count" class="font-mono">0</span> 題</div>
+              <div id="res-grade-badge" class="inline-block px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">等級：-</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 五大項目得分進度條分析 (僅正式測驗模式顯示) -->
+        <div id="res-breakdown-section" class="mt-6">
+          <h2 class="text-sm font-bold text-slate-300 mb-4">五大聽力項目能力分析 (每項滿分 20 分)</h2>
+          <div id="category-breakdown-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+            <!-- 由 JS 動態渲染五大項目卡片 -->
+          </div>
+        </div>
+
+        <!-- 操作按鈕列 -->
+        <div class="mt-6 pt-6 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <p class="text-xs text-slate-400">
+            點擊下方列表中的「🔊 重聽題目」按鈕，可再次聆聽該題音訊並對照正確標準答案。
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="btn-export-csv"
+              class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-sm transition flex items-center gap-2 shadow-lg shadow-emerald-600/20">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>匯出成績單 (.csv)</span>
+            </button>
+            <button type="button" id="btn-restart-exam"
+              class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-sm transition flex items-center gap-2 shadow-lg shadow-indigo-600/20">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span id="btn-restart-label">重新隨機出題測驗</span>
+            </button>
+            <button type="button" id="btn-results-home"
+              class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition">
+              返回模式選單
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 逐題詳解與正確答案列表 -->
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <h2 id="res-list-heading" class="text-lg font-bold text-white">作答紀錄與標準答案對照</h2>
+          <!-- 篩選標籤按鈕 -->
+          <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-xs font-bold">
+            <button type="button" data-filter="all" class="filter-tab px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white transition">
+              全部題目 (<span id="tab-all-count">50</span>)
+            </button>
+            <button type="button" data-filter="wrong" class="filter-tab px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition">
+              答錯／未答 (<span id="tab-wrong-count">0</span>)
+            </button>
+            <button type="button" data-filter="correct" class="filter-tab px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition">
+              答對題目 (<span id="tab-correct-count">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <div id="review-list-container" class="space-y-3">
+          <!-- 由 JS 動態生成檢討卡片 -->
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 交卷確認視窗 (Custom Modal - 不使用 alert/confirm)                     -->
+  <!-- ===================================================================== -->
+  <div id="modal-submit-confirm" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-3xl p-6 shadow-2xl">
+      <div class="flex items-center gap-3 text-amber-400 mb-3">
+        <div class="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h3 id="modal-confirm-title" class="text-lg font-extrabold text-white">確認要立即交卷嗎？</h3>
+      </div>
+
+      <p id="modal-confirm-message" class="text-sm text-slate-300 leading-relaxed">
+        交卷後將立即計算分數並顯示每題正確答案。
+      </p>
+
+      <div id="modal-unanswered-list" class="hidden mt-3 p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-amber-300 font-mono max-h-28 overflow-y-auto">
+      </div>
+
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button type="button" id="btn-modal-cancel"
+          class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
+          返回繼續作答
+        </button>
+        <button type="button" id="btn-modal-confirm"
+          class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition">
+          確定送出並對答案
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 核心聲學引擎（Salamander Grand Piano + 24種管弦樂庫）與完整測驗腳本     -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * 音樂基礎與管弦聽力訓練測驗系統
+     * 1. 線上真實平台鋼琴音色引擎 (Salamander Grand Piano 全音域採樣 + 物理合成備援)
+     * 2. 24 種管弦樂團實錄音色庫播放引擎 (Google Drive 內嵌防劇透播放器 / 本機音檔資料夾 / 外部部署資料夾 + 20 秒嚴格計時)
+     * 3. 正式測驗模式 (50 題，每題 2 分) & 分類練習模式 (單科 20 題連練)
+     */
+
+    // =========================================================================
+    // 1. 24 種管弦樂器真實音色庫資料庫 (對應 GitHub 同專案 ./audio/ 資料夾)
+    // =========================================================================
+    const ORCHESTRAL_INSTRUMENTS = [
+      // 木管樂器組 (Woodwinds)
+      { id: 'flute',         name: '長笛',         en: 'Flute',         slug: 'flute',         family: 'woodwind',   fallbackMidi: 74 },
+      { id: 'piccolo',       name: '短笛',         en: 'Piccolo',       slug: 'piccolo',       family: 'woodwind',   fallbackMidi: 84 },
+      { id: 'oboe',          name: '雙簧管',       en: 'Oboe',          slug: 'oboe',          family: 'woodwind',   fallbackMidi: 69 },
+      { id: 'english_horn',  name: '英國管',       en: 'English Horn',  slug: 'english_horn',  family: 'woodwind',   fallbackMidi: 62 },
+      { id: 'clarinet',      name: '降B調單簧管',  en: 'Clarinet',      slug: 'clarinet',      family: 'woodwind',   fallbackMidi: 64 },
+      { id: 'bass_clarinet', name: '低音單簧管',   en: 'Bass Clarinet', slug: 'bass_clarinet', family: 'woodwind',   fallbackMidi: 48 },
+      { id: 'bassoon',       name: '低音管',       en: 'Bassoon',       slug: 'bassoon',       family: 'woodwind',   fallbackMidi: 45 },
+      { id: 'saxophone',     name: '薩氏管',       en: 'Saxophone',     slug: 'saxophone',     family: 'woodwind',   fallbackMidi: 60 },
+
+      // 銅管樂器組 (Brass)
+      { id: 'horn',          name: '法國號',       en: 'Horn',          slug: 'horn',          family: 'brass',      fallbackMidi: 55 },
+      { id: 'trumpet',       name: '降B調小號',    en: 'Trumpet',       slug: 'trumpet',       family: 'brass',      fallbackMidi: 67 },
+      { id: 'trombone',      name: '長號',         en: 'Trombone',      slug: 'trombone',      family: 'brass',      fallbackMidi: 50 },
+      { id: 'euphonium',     name: '粗管上低音號', en: 'Euphonium',     slug: 'euphonium',     family: 'brass',      fallbackMidi: 52 },
+      { id: 'tuba',          name: '低音號',       en: 'Tuba',          slug: 'tuba',          family: 'brass',      fallbackMidi: 38 },
+
+      // 弦樂器組 (Strings)
+      { id: 'violin',        name: '小提琴',       en: 'Violin',        slug: 'violin',        family: 'strings',    fallbackMidi: 69 },
+      { id: 'viola',         name: '中提琴',       en: 'Viola',         slug: 'viola',         family: 'strings',    fallbackMidi: 60 },
+      { id: 'cello',         name: '大提琴',       en: 'Cello',         slug: 'cello',         family: 'strings',    fallbackMidi: 48 },
+      { id: 'contrabass',    name: '低音提琴',     en: 'Bass',          slug: 'contrabass',    family: 'strings',    fallbackMidi: 36 },
+
+      // 敲擊樂器組 (Percussion)
+      { id: 'timpani',       name: '定音鼓',       en: 'Timpani',       slug: 'timpani',       family: 'percussion', fallbackMidi: 43 },
+      { id: 'bass_drum',     name: '大鼓',         en: 'Bass Drum',     slug: 'bass_drum',     family: 'percussion', fallbackMidi: 33 },
+      { id: 'snare_drum',    name: '小鼓',         en: 'Snare Drum',    slug: 'snare_drum',    family: 'percussion', fallbackMidi: 60 },
+      { id: 'marimba',       name: '馬林巴琴',     en: 'Marimba',       slug: 'marimba',       family: 'percussion', fallbackMidi: 55 },
+      { id: 'xylophone',     name: '高音木琴',     en: 'Xylophone',     slug: 'xylophone',     family: 'percussion', fallbackMidi: 76 },
+      { id: 'glockenspiel',  name: '鐘琴',         en: 'Glockenspiel',  slug: 'glockenspiel',  family: 'percussion', fallbackMidi: 84 },
+      { id: 'celesta',       name: '鋼片琴',       en: 'Celesta',       slug: 'celesta',       family: 'percussion', fallbackMidi: 72 }
+    ].map(inst => ({
+      ...inst,
+      label: `${inst.name} (${inst.en})`
+    }));
+
+    // =========================================================================
+    // 2. 線上真實平台鋼琴 + 24種管弦樂音檔播放引擎
+    // =========================================================================
+    class HybridMusicAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.activeNodes = [];
+        this.activeTimers = [];
+        this.isPlaying = false;
+        this.onStateChange = null;
+        this.onOrchestraProgress = null;
+
+        // 線上真實平台鋼琴採樣設定 (Salamander Grand Piano 全音域 18 組取樣)
+        this.pianoBaseUrl = 'https://tonejs.github.io/audio/salamander/';
+        this.pianoSampleMap = [
+          { midi: 33, file: 'A1.mp3' },
+          { midi: 36, file: 'C2.mp3' },
+          { midi: 39, file: 'Ds2.mp3' },
+          { midi: 42, file: 'Fs2.mp3' },
+          { midi: 45, file: 'A2.mp3' },
+          { midi: 48, file: 'C3.mp3' },
+          { midi: 51, file: 'Ds3.mp3' },
+          { midi: 54, file: 'Fs3.mp3' },
+          { midi: 57, file: 'A3.mp3' },
+          { midi: 60, file: 'C4.mp3' },
+          { midi: 63, file: 'Ds4.mp3' },
+          { midi: 66, file: 'Fs4.mp3' },
+          { midi: 69, file: 'A4.mp3' },
+          { midi: 72, file: 'C5.mp3' },
+          { midi: 75, file: 'Ds5.mp3' },
+          { midi: 78, file: 'Fs5.mp3' },
+          { midi: 81, file: 'A5.mp3' },
+          { midi: 84, file: 'C6.mp3' }
+        ];
+        this.pianoBuffers = new Map();
+        this.isRealPianoReady = false;
+        this.pianoLoadAttempted = false;
+        this.pianoLoadedCount = 0;
+
+        // 管弦樂音源模式 ('relative_audio' 預設讀取 GitHub Pages ./audio/ | 'local_folder' 本機選取測試)
+        this.orchestraSourceMode = 'relative_audio';
+        this.localAudioUrls = new Map();
+        this.activeHtmlAudio = null;
+        this.orchestraRafId = null;
+        this.orchestraStartTime = 0;
+        this.orchestraDurationSec = 20;
+      }
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+        if (!this.pianoLoadAttempted) {
+          this.loadSalamanderPianoSamples();
+        }
+        return this.ctx;
+      }
+
+      // 背景非同步載入線上 Salamander Grand Piano 真實採樣
+      async loadSalamanderPianoSamples() {
+        this.pianoLoadAttempted = true;
+        const statusDot = document.getElementById('piano-status-dot');
+        const statusText = document.getElementById('piano-status-text');
+        if (statusText) statusText.textContent = '鋼琴音源：正在連線載入平台鋼琴...';
+
+        const loadPromises = this.pianoSampleMap.map(async (sample) => {
+          try {
+            const resp = await fetch(`${this.pianoBaseUrl}${sample.file}`, { mode: 'cors' });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const arrBuf = await resp.arrayBuffer();
+            const audioBuf = await this.ctx.decodeAudioData(arrBuf);
+            this.pianoBuffers.set(sample.midi, audioBuf);
+            this.pianoLoadedCount++;
+            if (this.pianoLoadedCount >= 4 && !this.isRealPianoReady) {
+              this.isRealPianoReady = true;
+              if (statusDot) {
+                statusDot.classList.remove('bg-indigo-400', 'bg-amber-400');
+                statusDot.classList.add('bg-emerald-400');
+              }
+              if (statusText) {
+                statusText.textContent = '鋼琴音源：Salamander 平台鋼琴已就緒';
+              }
+            }
+          } catch (err) {
+            // 單一取樣載入失敗時自動由相鄰音高或合成器平滑補位
+          }
+        });
+
+        await Promise.allSettled(loadPromises);
+        if (this.pianoBuffers.size === 0) {
+          if (statusDot) {
+            statusDot.classList.remove('bg-indigo-400');
+            statusDot.classList.add('bg-amber-400');
+          }
+          if (statusText) {
+            statusText.textContent = '鋼琴音源：離線建模鋼琴模式';
+          }
+        }
+      }
+
+      midiToFreq(midi) {
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+
+      setPlaying(flag, statusMsg = '') {
+        this.isPlaying = flag;
+        if (typeof this.onStateChange === 'function') {
+          this.onStateChange(flag, statusMsg);
+        }
+      }
+
+      stopAll() {
+        this.activeTimers.forEach(t => clearTimeout(t));
+        this.activeTimers = [];
+
+        if (this.orchestraRafId) {
+          cancelAnimationFrame(this.orchestraRafId);
+          this.orchestraRafId = null;
+        }
+
+        if (this.activeHtmlAudio) {
+          try {
+            this.activeHtmlAudio.pause();
+            this.activeHtmlAudio.currentTime = 0;
+          } catch (_) {}
+          this.activeHtmlAudio = null;
+        }
+
+        this.activeNodes.forEach(node => {
+          try {
+            if (typeof node.stop === 'function') node.stop();
+            if (typeof node.disconnect === 'function') node.disconnect();
+          } catch (_) {}
+        });
+        this.activeNodes = [];
+
+        if (typeof this.onOrchestraProgress === 'function') {
+          this.onOrchestraProgress(0, this.orchestraDurationSec, false);
+        }
+        this.setPlaying(false, '');
+      }
+
+      scheduleEnd(durationSec, statusMsg = '') {
+        this.setPlaying(true, statusMsg);
+        const timer = setTimeout(() => {
+          this.setPlaying(false, '');
+        }, Math.ceil(durationSec * 1000) + 120);
+        this.activeTimers.push(timer);
+      }
+
+      // 彈奏單顆平台鋼琴音符（優先真實採樣，未載入前即時使用高擬真物理建模鋼琴）
+      playPianoNote(midi, startTime, durationSec, velocity = 0.85) {
+        const ctx = this.ensureContext();
+
+        if (this.pianoBuffers.size > 0) {
+          let bestMidi = null;
+          let minDiff = Infinity;
+          for (const loadedMidi of this.pianoBuffers.keys()) {
+            const diff = Math.abs(midi - loadedMidi);
+            if (diff < minDiff) {
+              minDiff = diff;
+              bestMidi = loadedMidi;
+            }
+          }
+
+          if (bestMidi !== null) {
+            const buffer = this.pianoBuffers.get(bestMidi);
+            const src = ctx.createBufferSource();
+            src.buffer = buffer;
+            src.playbackRate.value = Math.pow(2, (midi - bestMidi) / 12);
+
+            const gainNode = ctx.createGain();
+            const releaseTime = 0.35;
+            const stopAt = startTime + durationSec + releaseTime;
+
+            gainNode.gain.setValueAtTime(0.001, startTime);
+            gainNode.gain.linearRampToValueAtTime(velocity, startTime + 0.012);
+            gainNode.gain.setValueAtTime(velocity * 0.92, startTime + durationSec);
+            gainNode.gain.exponentialRampToValueAtTime(0.0008, stopAt);
+
+            src.connect(gainNode);
+            gainNode.connect(ctx.destination);
+            src.start(startTime);
+            src.stop(stopAt + 0.05);
+            this.activeNodes.push(src, gainNode);
+            return;
+          }
+        }
+
+        // 備援物理建模鋼琴音色
+        const freq = this.midiToFreq(midi);
+        const masterGain = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(Math.min(freq * 6.5, 5200), startTime);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.6, 420), startTime + durationSec + 0.3);
+
+        const harmonics = [
+          { ratio: 1, type: 'triangle', amp: 0.55 },
+          { ratio: 2, type: 'sine',     amp: 0.25 },
+          { ratio: 3, type: 'sine',     amp: 0.12 },
+          { ratio: 4, type: 'sine',     amp: 0.05 }
+        ];
+
+        harmonics.forEach(h => {
+          const osc = ctx.createOscillator();
+          const hGain = ctx.createGain();
+          osc.type = h.type;
+          osc.frequency.setValueAtTime(freq * h.ratio, startTime);
+
+          hGain.gain.setValueAtTime(0.0001, startTime);
+          hGain.gain.linearRampToValueAtTime(h.amp * velocity, startTime + 0.008);
+          hGain.gain.exponentialRampToValueAtTime(0.0005, startTime + durationSec + 0.35);
+
+          osc.connect(hGain);
+          hGain.connect(filter);
+          osc.start(startTime);
+          osc.stop(startTime + durationSec + 0.4);
+          this.activeNodes.push(osc, hGain);
+        });
+
+        masterGain.gain.setValueAtTime(0.75, startTime);
+        filter.connect(masterGain);
+        masterGain.connect(ctx.destination);
+        this.activeNodes.push(filter, masterGain);
+      }
+
+      // 木魚節拍器預備拍聲響
+      playWoodblockTick(time, isAccent = false) {
+        const ctx = this.ensureContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        const baseFreq = isAccent ? 1180 : 880;
+        osc.frequency.setValueAtTime(baseFreq, time);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.55, time + 0.055);
+
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(isAccent ? 0.42 : 0.28, time + 0.005);
+        gain.gain.exponentialRampToValueAtTime(0.0008, time + 0.075);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(time);
+        osc.stop(time + 0.085);
+        this.activeNodes.push(osc, gain);
+      }
+
+      // 首頁平台鋼琴試聽琶音 (C Maj9)
+      playPianoTest() {
+        const ctx = this.ensureContext();
+        this.stopAll();
+        const now = ctx.currentTime + 0.05;
+        const notes = [60, 64, 67, 71, 74];
+        notes.forEach((m, idx) => {
+          this.playPianoNote(m, now + idx * 0.16, 1.35 - idx * 0.1, 0.85);
+        });
+        const label = this.isRealPianoReady
+          ? '正在試聽：Salamander 真實平台鋼琴音色'
+          : '正在試聽：平台鋼琴音色（同步背景載入取樣中）';
+        this.scheduleEnd(1.75, label);
+      }
+
+      // 批次配對使用者選取的本機管弦樂音檔資料夾
+      registerLocalAudioFiles(fileList) {
+        this.localAudioUrls.forEach(url => URL.revokeObjectURL(url));
+        this.localAudioUrls.clear();
+
+        // 依英文名稱長度由長到短排序，避免 "Clarinet" 誤配到 "Bass Clarinet"
+        const sortedInstruments = [...ORCHESTRAL_INSTRUMENTS].sort((a, b) => b.en.length - a.en.length);
+        let matchedCount = 0;
+
+        Array.from(fileList).forEach(file => {
+          const rawName = file.name.replace(/\.[^/.]+$/, '').toLowerCase().replace(/[_-]+/g, ' ');
+          for (const inst of sortedInstruments) {
+            if (this.localAudioUrls.has(inst.id)) continue;
+            const enLower = inst.en.toLowerCase();
+            const slugLower = inst.slug.toLowerCase().replace(/_/g, ' ');
+            if (
+              rawName.includes(inst.name) ||
+              rawName.includes(enLower) ||
+              rawName.includes(slugLower)
+            ) {
+              this.localAudioUrls.set(inst.id, URL.createObjectURL(file));
+              matchedCount++;
+              break;
+            }
+          }
+        });
+
+        return matchedCount;
+      }
+
+      // 啟動嚴格 20 秒進度條倒數與到期自動停止回呼
+      start20SecondCountdownLoop(onExpire) {
+        if (this.orchestraRafId) cancelAnimationFrame(this.orchestraRafId);
+        this.orchestraStartTime = performance.now();
+
+        const tick = (now) => {
+          if (!this.isPlaying) return;
+          const elapsed = (now - this.orchestraStartTime) / 1000;
+          if (typeof this.onOrchestraProgress === 'function') {
+            this.onOrchestraProgress(elapsed, this.orchestraDurationSec, true);
+          }
+          if (elapsed >= this.orchestraDurationSec) {
+            if (typeof onExpire === 'function') onExpire();
+            return;
+          }
+          this.orchestraRafId = requestAnimationFrame(tick);
+        };
+        this.orchestraRafId = requestAnimationFrame(tick);
+      }
+
+      // 播放原生 HTMLAudioElement（支援自動依序嘗試多組網址）並嚴格控制 20 秒淡出停止
+      playHtmlAudio20Sec(urlCandidates, statusLabel, fallbackInst, attemptIdx = 0) {
+        if (attemptIdx >= urlCandidates.length) {
+          this.playOrchestralSynthFallback20Sec(fallbackInst);
+          return;
+        }
+
+        const url = urlCandidates[attemptIdx];
+        const audio = new Audio(url);
+        audio.preload = 'auto';
+        this.activeHtmlAudio = audio;
+
+        audio.addEventListener('playing', () => {
+          this.setPlaying(true, statusLabel);
+          this.start20SecondCountdownLoop(() => {
+            this.stopAll();
+          });
+        }, { once: true });
+
+        // 最後 1.2 秒平滑淡出
+        const fadeTimer = setTimeout(() => {
+          if (this.activeHtmlAudio === audio) {
+            const fadeInterval = setInterval(() => {
+              if (!this.activeHtmlAudio || this.activeHtmlAudio !== audio) {
+                clearInterval(fadeInterval);
+                return;
+              }
+              if (audio.volume > 0.08) {
+                audio.volume = Math.max(0, audio.volume - 0.08);
+              } else {
+                clearInterval(fadeInterval);
+              }
+            }, 90);
+          }
+        }, 18800);
+        this.activeTimers.push(fadeTimer);
+
+        audio.addEventListener('error', () => {
+          if (this.activeHtmlAudio === audio) {
+            this.activeHtmlAudio = null;
+            this.playHtmlAudio20Sec(urlCandidates, statusLabel, fallbackInst, attemptIdx + 1);
+          }
+        }, { once: true });
+
+        audio.play().catch(() => {
+          this.playHtmlAudio20Sec(urlCandidates, statusLabel, fallbackInst, attemptIdx + 1);
+        });
+      }
+
+      // 播放管弦樂音檔（優先讀取 GitHub ./audio/ 資料夾內的 .wav / .mp3，或本機選取音檔）
+      playOrchestralTrack20Sec(instrumentObj, isHomePreview = false) {
+        this.ensureContext();
+        this.stopAll();
+
+        // 1. 本機已載入音檔資料夾模式
+        if (this.orchestraSourceMode === 'local_folder' && this.localAudioUrls.has(instrumentObj.id)) {
+          const localUrl = this.localAudioUrls.get(instrumentObj.id);
+          const label = isHomePreview
+            ? `正在播放本機音檔：${instrumentObj.label}（滿 20 秒自動停止）`
+            : '正在播放本機管弦樂實錄音檔（每題播放 20 秒）';
+          const streamBadge = document.getElementById('orchestra-stream-badge');
+          if (streamBadge) streamBadge.innerHTML = `<span class="text-emerald-300">📂 本機管弦樂實錄音檔播放中（20 秒）</span>`;
+          this.playHtmlAudio20Sec([localUrl], label, instrumentObj);
+          return;
+        }
+
+        // 2. GitHub Pages 同專案 ./audio/ 資料夾模式（自動支援 .wav 與 .mp3）
+        const candidates = [
+          `./audio/${instrumentObj.slug}.wav`,
+          `./audio/${instrumentObj.slug}.mp3`
+        ];
+        const label = isHomePreview
+          ? `正在播放管弦樂音檔：${instrumentObj.label}（滿 20 秒自動停止）`
+          : '正在播放管弦樂團實錄音檔（每題播放 20 秒）';
+        const streamBadge = document.getElementById('orchestra-stream-badge');
+        if (streamBadge) streamBadge.innerHTML = `<span class="text-emerald-300">🎻 管弦樂音色庫串流播放中（每題 20 秒）</span>`;
+        this.playHtmlAudio20Sec(candidates, label, instrumentObj);
+      }
+
+      // 離線物理建模合成備援（當 ./audio/ 尚未放入音檔或測試離線環境時自動銜接，播放 20 秒）
+      playOrchestralSynthFallback20Sec(instrumentObj) {
+        const ctx = this.ensureContext();
+        this.stopAll();
+
+        const streamBadge = document.getElementById('orchestra-stream-badge');
+        if (streamBadge) {
+          streamBadge.innerHTML = `<span class="text-amber-300">🎛️ 離線物理合成備援音色（每題播放 20 秒）</span>`;
+        }
+
+        const baseMidi = instrumentObj.fallbackMidi || 60;
+        const family = instrumentObj.family || 'woodwind';
+        const melodyOffsets = [0, 4, 7, 9, 7, 4, 2, 5, 4, 0, -3, 0, 2, 4, 7, 12, 11, 7, 4, 0];
+        const now = ctx.currentTime + 0.05;
+
+        melodyOffsets.forEach((offset, step) => {
+          const noteTime = now + step * 0.95;
+          const noteDur = 0.85;
+          const freq = this.midiToFreq(baseMidi + offset);
+
+          const osc = ctx.createOscillator();
+          const subOsc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+
+          if (family === 'woodwind') {
+            osc.type = instrumentObj.id.includes('clarinet') ? 'square' : 'triangle';
+            subOsc.type = 'sine';
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(freq * 3.2, noteTime);
+          } else if (family === 'brass') {
+            osc.type = 'sawtooth';
+            subOsc.type = 'triangle';
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(freq * 1.5, noteTime);
+            filter.frequency.exponentialRampToValueAtTime(freq * 4.5, noteTime + 0.14);
+          } else if (family === 'strings') {
+            osc.type = 'sawtooth';
+            subOsc.type = 'sawtooth';
+            subOsc.detune.setValueAtTime(7, noteTime);
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(freq * 3.8, noteTime);
+          } else {
+            osc.type = 'sine';
+            subOsc.type = 'triangle';
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(freq * 2.0, noteTime);
+          }
+
+          osc.frequency.setValueAtTime(freq, noteTime);
+          subOsc.frequency.setValueAtTime(freq, noteTime);
+
+          const attack = family === 'percussion' ? 0.008 : (family === 'strings' ? 0.14 : 0.06);
+          const release = family === 'percussion' ? 0.55 : noteDur;
+
+          gain.gain.setValueAtTime(0.001, noteTime);
+          gain.gain.linearRampToValueAtTime(0.28, noteTime + attack);
+          gain.gain.exponentialRampToValueAtTime(0.0008, noteTime + release);
+
+          osc.connect(filter);
+          subOsc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(noteTime);
+          subOsc.start(noteTime);
+          osc.stop(noteTime + release + 0.05);
+          subOsc.stop(noteTime + release + 0.05);
+          this.activeNodes.push(osc, subOsc, filter, gain);
+        });
+
+        this.setPlaying(true, `正在播放離線合成備援音色（滿 20 秒自動停止）`);
+        this.start20SecondCountdownLoop(() => {
+          this.stopAll();
+        });
+      }
+
+      // 背景預載下一題管弦樂音檔
+      preloadOrchestralInstrument(instrumentObj) {
+        if (!instrumentObj) return;
+        if (this.orchestraSourceMode === 'relative_audio') {
+          const pre = new Audio(`./audio/${instrumentObj.slug}.wav`);
+          pre.preload = 'metadata';
+        }
+      }
+
+      // =======================================================================
+      // 統一題目發聲調度入口
+      // =======================================================================
+      playQuestion(q) {
+        const ctx = this.ensureContext();
+        this.stopAll();
+        const now = ctx.currentTime + 0.06;
+
+        if (q.category === 'pitch') {
+          // 1. 音高題：先彈基準音 C4 (MIDI 60)，停頓後彈目標音（橫跨兩個八度 C3–C5）
+          this.playPianoNote(60, now, 0.9, 0.85);
+          this.playPianoNote(q.payload.targetMidi, now + 1.35, 1.45, 0.9);
+          this.scheduleEnd(2.9, '正在播放：基準音 C4 (Do) → 目標音高');
+        } else if (q.category === 'interval') {
+          // 2. 音程題：先旋律上行，再和聲齊響
+          const { rootMidi, targetMidi } = q.payload;
+          this.playPianoNote(rootMidi, now, 0.75, 0.85);
+          this.playPianoNote(targetMidi, now + 0.82, 0.85, 0.88);
+          this.playPianoNote(rootMidi, now + 2.05, 1.45, 0.82);
+          this.playPianoNote(targetMidi, now + 2.05, 1.45, 0.85);
+          this.scheduleEnd(3.65, '正在播放：旋律上行音程 → 和聲齊響');
+        } else if (q.category === 'timbre') {
+          // 3. 管弦樂音色題：播放 20 秒真實音檔
+          this.playOrchestralTrack20Sec(q.payload.instrument, false);
+        } else if (q.category === 'rhythm') {
+          // 4. 節奏題：依拍號給予 4 拍(4/4)、5 拍(5/8) 或 7 拍(7/8) 預備拍 + 單小節鋼琴節奏
+          const { meter, prepCount, unitSec, events } = q.payload;
+          for (let b = 0; b < prepCount; b++) {
+            this.playWoodblockTick(now + b * unitSec, b === 0);
+          }
+          const barStart = now + prepCount * unitSec;
+          let maxEndOffset = prepCount;
+          events.forEach(ev => {
+            const evTime = barStart + ev.offset * unitSec;
+            const evDur = Math.max(0.12, ev.dur * unitSec * 0.85);
+            // 第一拍 G4 強調小節重拍，次重拍(如 5/8 或 7/8 的分組重音)使用 E4，其餘使用 C4
+            let pitch = 60;
+            if (ev.offset === 0) pitch = 67;
+            else if (ev.accent) pitch = 64;
+            this.playPianoNote(pitch, evTime, evDur, ev.offset === 0 ? 0.95 : (ev.accent ? 0.88 : 0.8));
+            maxEndOffset = Math.max(maxEndOffset, ev.offset + ev.dur);
+          });
+          const totalDurSec = (prepCount + maxEndOffset) * unitSec + 0.35;
+          this.scheduleEnd(totalDurSec, `正在播放：${prepCount} 拍預備拍 → ${meter} 拍題目節奏型`);
+        } else if (q.category === 'chord') {
+          // 5. 和弦題：先向上分解琶音，再柱式齊響
+          const { midis } = q.payload;
+          midis.forEach((m, i) => {
+            this.playPianoNote(m, now + i * 0.3, 1.15, 0.82);
+          });
+          const blockStart = now + midis.length * 0.3 + 0.55;
+          midis.forEach(m => {
+            this.playPianoNote(m, blockStart, 1.55, 0.8);
+          });
+          this.scheduleEnd(blockStart - now + 1.75, '正在播放：分解琶音 → 柱式和弦齊響');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. 題庫資料池與隨機出題產生器
+    // =========================================================================
+    const CATEGORY_META = {
+      pitch:    { name: '音高辨別',   points: 2 },
+      interval: { name: '音程辨別',   points: 2 },
+      timbre:   { name: '管弦樂音色', points: 2 },
+      rhythm:   { name: '節奏辨別',   points: 2 },
+      chord:    { name: '和弦辨別',   points: 2 }
+    };
+
+    // 音高題庫池：以中央 C4 (MIDI 60) 為基準，橫跨兩個八度 (C3 MIDI 48 ~ C5 MIDI 72)
+    const PITCH_POOL = [
+      { midi: 48, label: 'C3 (低八度 Do)' },
+      { midi: 49, label: 'C#3 / Db3 (低八度升 Do)' },
+      { midi: 50, label: 'D3 (低八度 Re)' },
+      { midi: 51, label: 'D#3 / Eb3 (低八度降 Mi)' },
+      { midi: 52, label: 'E3 (低八度 Mi)' },
+      { midi: 53, label: 'F3 (低八度 Fa)' },
+      { midi: 54, label: 'F#3 / Gb3 (低八度升 Fa)' },
+      { midi: 55, label: 'G3 (低八度 Sol)' },
+      { midi: 56, label: 'G#3 / Ab3 (低八度降 La)' },
+      { midi: 57, label: 'A3 (低八度 La)' },
+      { midi: 58, label: 'A#3 / Bb3 (低八度降 Si)' },
+      { midi: 59, label: 'B3 (低八度 Si)' },
+      { midi: 61, label: 'C#4 / Db4 (升 Do)' },
+      { midi: 62, label: 'D4 (Re)' },
+      { midi: 63, label: 'D#4 / Eb4 (降 Mi)' },
+      { midi: 64, label: 'E4 (Mi)' },
+      { midi: 65, label: 'F4 (Fa)' },
+      { midi: 66, label: 'F#4 / Gb4 (升 Fa)' },
+      { midi: 67, label: 'G4 (Sol)' },
+      { midi: 68, label: 'G#4 / Ab4 (降 La)' },
+      { midi: 69, label: 'A4 (La)' },
+      { midi: 70, label: 'A#4 / Bb4 (降 Si)' },
+      { midi: 71, label: 'B4 (Si)' },
+      { midi: 72, label: 'C5 (高八度 Do)' }
+    ];
+
+    const INTERVAL_POOL = [
+      { semitones: 1,  label: '小二度 (Minor 2nd)' },
+      { semitones: 2,  label: '大二度 (Major 2nd)' },
+      { semitones: 3,  label: '小三度 (Minor 3rd)' },
+      { semitones: 4,  label: '大三度 (Major 3rd)' },
+      { semitones: 5,  label: '完全四度 (Perfect 4th)' },
+      { semitones: 6,  label: '增四度 / 減五度 (Tritone)' },
+      { semitones: 7,  label: '完全五度 (Perfect 5th)' },
+      { semitones: 8,  label: '小六度 (Minor 6th)' },
+      { semitones: 9,  label: '大六度 (Major 6th)' },
+      { semitones: 10, label: '小七度 (Minor 7th)' },
+      { semitones: 11, label: '大七度 (Major 7th)' },
+      { semitones: 12, label: '完全八度 (Perfect Octave)' }
+    ];
+
+    // 節奏題庫池：涵蓋 4/4 拍、5/8 拍（3+2 / 2+3）與 7/8 拍（2+2+3 / 3+2+2 / 2+3+2）
+    const RHYTHM_POOL = [
+      // --- 4/4 拍 (4 拍四分音符基準) ---
+      {
+        id: 'r44_1',
+        meter: '4/4',
+        prepCount: 4,
+        unitSec: 0.625,
+        label: '[4/4 拍] ♩ | ♫ | ♩ | ♩ （四分、二八分、四分、四分）',
+        events: [{ offset: 0, dur: 1 }, { offset: 1, dur: 0.5 }, { offset: 1.5, dur: 0.5 }, { offset: 2, dur: 1 }, { offset: 3, dur: 1 }]
+      },
+      {
+        id: 'r44_2',
+        meter: '4/4',
+        prepCount: 4,
+        unitSec: 0.625,
+        label: '[4/4 拍] ♩. ♪ | ♩ | ♩ （附點四分＋八分、四分、四分）',
+        events: [{ offset: 0, dur: 1.5 }, { offset: 1.5, dur: 0.5 }, { offset: 2, dur: 1 }, { offset: 3, dur: 1 }]
+      },
+      {
+        id: 'r44_3',
+        meter: '4/4',
+        prepCount: 4,
+        unitSec: 0.625,
+        label: '[4/4 拍] ♪ ♩ ♪ | ♩ | ♩ （切分音：八分＋四分＋八分、四分、四分）',
+        events: [{ offset: 0, dur: 0.5 }, { offset: 0.5, dur: 1 }, { offset: 1.5, dur: 0.5 }, { offset: 2, dur: 1 }, { offset: 3, dur: 1 }]
+      },
+      {
+        id: 'r44_4',
+        meter: '4/4',
+        prepCount: 4,
+        unitSec: 0.625,
+        label: '[4/4 拍] ♩ | ♬ | ♩ | ♩ （四分、四個十六分、四分、四分）',
+        events: [{ offset: 0, dur: 1 }, { offset: 1, dur: 0.25 }, { offset: 1.25, dur: 0.25 }, { offset: 1.5, dur: 0.25 }, { offset: 1.75, dur: 0.25 }, { offset: 2, dur: 1 }, { offset: 3, dur: 1 }]
+      },
+      {
+        id: 'r44_5',
+        meter: '4/4',
+        prepCount: 4,
+        unitSec: 0.625,
+        label: '[4/4 拍] 𝄽 | ♫ | ♩. ♪ （四分休止、二八分、附點四分＋八分）',
+        events: [{ offset: 1, dur: 0.5 }, { offset: 1.5, dur: 0.5 }, { offset: 2, dur: 1.5 }, { offset: 3.5, dur: 0.5 }]
+      },
+
+      // --- 5/8 拍 (5 拍八分音符基準) ---
+      {
+        id: 'r58_1',
+        meter: '5/8',
+        prepCount: 5,
+        unitSec: 0.34,
+        label: '[5/8 拍] ♩. | ♩ （3+2 分組：附點四分、四分）',
+        events: [{ offset: 0, dur: 3 }, { offset: 3, dur: 2, accent: true }]
+      },
+      {
+        id: 'r58_2',
+        meter: '5/8',
+        prepCount: 5,
+        unitSec: 0.34,
+        label: '[5/8 拍] ♩ | ♩. （2+3 分組：四分、附點四分）',
+        events: [{ offset: 0, dur: 2 }, { offset: 2, dur: 3, accent: true }]
+      },
+      {
+        id: 'r58_3',
+        meter: '5/8',
+        prepCount: 5,
+        unitSec: 0.34,
+        label: '[5/8 拍] ♫ ♪ | ♫ （3+2 分組：三八分＋二八分）',
+        events: [
+          { offset: 0, dur: 1 }, { offset: 1, dur: 1 }, { offset: 2, dur: 1 },
+          { offset: 3, dur: 1, accent: true }, { offset: 4, dur: 1 }
+        ]
+      },
+      {
+        id: 'r58_4',
+        meter: '5/8',
+        prepCount: 5,
+        unitSec: 0.34,
+        label: '[5/8 拍] ♩ ♪ | ♩ （3+2 分組：四分＋八分、四分）',
+        events: [{ offset: 0, dur: 2 }, { offset: 2, dur: 1 }, { offset: 3, dur: 2, accent: true }]
+      },
+      {
+        id: 'r58_5',
+        meter: '5/8',
+        prepCount: 5,
+        unitSec: 0.34,
+        label: '[5/8 拍] ♫ | ♩ ♪ （2+3 分組：二八分、四分＋八分）',
+        events: [{ offset: 0, dur: 1 }, { offset: 1, dur: 1 }, { offset: 2, dur: 2, accent: true }, { offset: 4, dur: 1 }]
+      },
+
+      // --- 7/8 拍 (7 拍八分音符基準) ---
+      {
+        id: 'r78_1',
+        meter: '7/8',
+        prepCount: 7,
+        unitSec: 0.33,
+        label: '[7/8 拍] ♩ | ♩ | ♩. （2+2+3 分組：四分、四分、附點四分）',
+        events: [{ offset: 0, dur: 2 }, { offset: 2, dur: 2, accent: true }, { offset: 4, dur: 3, accent: true }]
+      },
+      {
+        id: 'r78_2',
+        meter: '7/8',
+        prepCount: 7,
+        unitSec: 0.33,
+        label: '[7/8 拍] ♩. | ♩ | ♩ （3+2+2 分組：附點四分、四分、四分）',
+        events: [{ offset: 0, dur: 3 }, { offset: 3, dur: 2, accent: true }, { offset: 5, dur: 2, accent: true }]
+      },
+      {
+        id: 'r78_3',
+        meter: '7/8',
+        prepCount: 7,
+        unitSec: 0.33,
+        label: '[7/8 拍] ♩ | ♩. | ♩ （2+3+2 分組：四分、附點四分、四分）',
+        events: [{ offset: 0, dur: 2 }, { offset: 2, dur: 3, accent: true }, { offset: 5, dur: 2, accent: true }]
+      },
+      {
+        id: 'r78_4',
+        meter: '7/8',
+        prepCount: 7,
+        unitSec: 0.33,
+        label: '[7/8 拍] ♫ | ♫ | ♫ ♪ （2+2+3 分組：二八分、二八分、三八分）',
+        events: [
+          { offset: 0, dur: 1 }, { offset: 1, dur: 1 },
+          { offset: 2, dur: 1, accent: true }, { offset: 3, dur: 1 },
+          { offset: 4, dur: 1, accent: true }, { offset: 5, dur: 1 }, { offset: 6, dur: 1 }
+        ]
+      },
+      {
+        id: 'r78_5',
+        meter: '7/8',
+        prepCount: 7,
+        unitSec: 0.33,
+        label: '[7/8 拍] ♩ ♪ | ♫ | ♩ （3+2+2 分組：四分＋八分、二八分、四分）',
+        events: [
+          { offset: 0, dur: 2 }, { offset: 2, dur: 1 },
+          { offset: 3, dur: 1, accent: true }, { offset: 4, dur: 1 },
+          { offset: 5, dur: 2, accent: true }
+        ]
+      }
+    ];
+
+    // 和弦題庫池：包含三和弦、七和弦、減七和弦、半減七和弦與掛留四和弦
+    const CHORD_POOL = [
+      { id: 'maj',   label: '大三和弦 (Major Triad)',                 intervals: [0, 4, 7] },
+      { id: 'min',   label: '小三和弦 (Minor Triad)',                 intervals: [0, 3, 7] },
+      { id: 'aug',   label: '增三和弦 (Augmented Triad)',             intervals: [0, 4, 8] },
+      { id: 'dim',   label: '減三和弦 (Diminished Triad)',            intervals: [0, 3, 6] },
+      { id: 'dom7',  label: '屬七和弦 (Dominant 7th)',                intervals: [0, 4, 7, 10] },
+      { id: 'maj7',  label: '大七和弦 (Major 7th)',                   intervals: [0, 4, 7, 11] },
+      { id: 'min7',  label: '小七和弦 (Minor 7th)',                   intervals: [0, 3, 7, 10] },
+      { id: 'dim7',  label: '減七和弦 (Diminished 7th)',              intervals: [0, 3, 6, 9] },
+      { id: 'hdim7', label: '半減七和弦 (Half-Diminished 7th / m7♭5)', intervals: [0, 3, 6, 10] },
+      { id: 'sus4',  label: '掛留四和弦 (Suspended 4th)',             intervals: [0, 5, 7] }
+    ];
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function pickRandomItem(arr, excludePredicate = null) {
+      const candidates = excludePredicate ? arr.filter(x => !excludePredicate(x)) : arr;
+      const pool = candidates.length > 0 ? candidates : arr;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function buildFourOptions(correctLabel, allLabelsPool) {
+      const distractors = shuffleArray(allLabelsPool.filter(lbl => lbl !== correctLabel)).slice(0, 3);
+      const options = shuffleArray([correctLabel, ...distractors]);
+      return {
+        options,
+        correctIndex: options.indexOf(correctLabel)
+      };
+    }
+
+    function createSingleQuestion(category, prevCorrectKey = null) {
+      if (category === 'pitch') {
+        const target = pickRandomItem(PITCH_POOL, item => item.label === prevCorrectKey);
+        const { options, correctIndex } = buildFourOptions(
+          target.label,
+          PITCH_POOL.map(x => x.label)
+        );
+        return {
+          category: 'pitch',
+          categoryName: CATEGORY_META.pitch.name,
+          points: 2,
+          prompt: '先聽取平台鋼琴基準音 C4 (Do)，請辨別接著響起的目標音高為何（音域橫跨 C3–C5 兩個八度）？',
+          hint: '提示：先判斷目標音在中央 C4 的上方（C#4–C5）或下方（C3–B3），再確認唱名距離。',
+          options,
+          correctIndex,
+          correctText: target.label,
+          payload: { targetMidi: target.midi }
+        };
+      }
+
+      if (category === 'interval') {
+        const intervalObj = pickRandomItem(INTERVAL_POOL, item => item.label === prevCorrectKey);
+        const rootMidi = 60 + Math.floor(Math.random() * 8); // C4 ~ G4
+        const targetMidi = rootMidi + intervalObj.semitones;
+        const { options, correctIndex } = buildFourOptions(
+          intervalObj.label,
+          INTERVAL_POOL.map(x => x.label)
+        );
+        return {
+          category: 'interval',
+          categoryName: CATEGORY_META.interval.name,
+          points: 2,
+          prompt: '聆聽平台鋼琴先以「旋律上行」再以「和聲齊響」彈奏的兩音，請問此音程為何？',
+          hint: '提示：先聽旋律跳進距離，再從和聲協和度與張力判斷音程性質。',
+          options,
+          correctIndex,
+          correctText: intervalObj.label,
+          payload: { rootMidi, targetMidi, semitones: intervalObj.semitones }
+        };
+      }
+
+      if (category === 'timbre') {
+        const inst = pickRandomItem(ORCHESTRAL_INSTRUMENTS, item => item.label === prevCorrectKey);
+        // 優先挑選同家族樂器作為干擾項，提升聽辨鑑別度
+        const sameFamily = shuffleArray(
+          ORCHESTRAL_INSTRUMENTS.filter(x => x.family === inst.family && x.id !== inst.id)
+        ).slice(0, 2);
+        const otherFamily = shuffleArray(
+          ORCHESTRAL_INSTRUMENTS.filter(x => x.family !== inst.family)
+        ).slice(0, 3 - sameFamily.length);
+        const options = shuffleArray([inst, ...sameFamily, ...otherFamily]).map(x => x.label);
+
+        return {
+          category: 'timbre',
+          categoryName: CATEGORY_META.timbre.name,
+          points: 2,
+          prompt: '請仔細聆聽這段管弦樂器獨奏片段（最長播放 20 秒），辨別是由哪一種樂器演奏？',
+          hint: '提示：從音色明暗、共鳴材質（木管/銅管/弦樂/敲擊）及音域高低進行判斷。',
+          options,
+          correctIndex: options.indexOf(inst.label),
+          correctText: inst.label,
+          payload: { instrument: inst }
+        };
+      }
+
+      if (category === 'rhythm') {
+        const rhythmObj = pickRandomItem(RHYTHM_POOL, item => item.label === prevCorrectKey);
+        const { options, correctIndex } = buildFourOptions(
+          rhythmObj.label,
+          RHYTHM_POOL.map(x => x.label)
+        );
+        return {
+          category: 'rhythm',
+          categoryName: CATEGORY_META.rhythm.name,
+          points: 2,
+          prompt: '先聽取木魚預備拍（4/4 拍給 4 拍、5/8 拍給 5 拍、7/8 拍給 7 拍），接著聆聽單小節鋼琴節奏，請問正確拍號與節奏型為何？',
+          hint: '提示：先數清楚預備拍總共有幾拍（4、5 或 7 拍），再辨識重拍分組與長短音比例。',
+          options,
+          correctIndex,
+          correctText: rhythmObj.label,
+          payload: {
+            meter: rhythmObj.meter,
+            prepCount: rhythmObj.prepCount,
+            unitSec: rhythmObj.unitSec,
+            events: rhythmObj.events
+          }
+        };
+      }
+
+      // category === 'chord'
+      const chordObj = pickRandomItem(CHORD_POOL, item => item.label === prevCorrectKey);
+      const rootMidi = 60 + Math.floor(Math.random() * 6); // C4 ~ F4
+      const midis = chordObj.intervals.map(iv => rootMidi + iv);
+      const { options, correctIndex } = buildFourOptions(
+        chordObj.label,
+        CHORD_POOL.map(x => x.label)
+      );
+      return {
+        category: 'chord',
+        categoryName: CATEGORY_META.chord.name,
+        points: 2,
+        prompt: '聆聽平台鋼琴先以「分解琶音」再以「柱式齊響」彈奏的和弦，請問其和弦性質為何？',
+        hint: '提示：分辨三和弦或七和弦組成音，留意減七和弦的對稱小三度疊置與半減七和弦的音響差異。',
+        options,
+        correctIndex,
+        correctText: chordObj.label,
+        payload: { rootMidi, midis }
+      };
+    }
+
+    // 生成 50 題正式測驗試卷 (1-10音高, 11-20音程, 21-30管弦樂, 31-40節奏, 41-50和弦)
+    function generateExamQuestions() {
+      const plan = [
+        { category: 'pitch',    count: 10 },
+        { category: 'interval', count: 10 },
+        { category: 'timbre',   count: 10 },
+        { category: 'rhythm',   count: 10 },
+        { category: 'chord',    count: 10 }
+      ];
+      const list = [];
+      plan.forEach(({ category, count }) => {
+        let prevKey = null;
+        for (let i = 0; i < count; i++) {
+          const q = createSingleQuestion(category, prevKey);
+          prevKey = q.correctText;
+          list.push(q);
+        }
+      });
+      return list;
+    }
+
+    // 生成單一類別 20 題練習試卷
+    function generatePracticeQuestions(category, count = 20) {
+      const list = [];
+      let prevKey = null;
+      for (let i = 0; i < count; i++) {
+        const q = createSingleQuestion(category, prevKey);
+        prevKey = q.correctText;
+        list.push(q);
+      }
+      return list;
+    }
+
+    // =========================================================================
+    // 4. 應用程式狀態與 UI 互動控制器
+    // =========================================================================
+    const audioEngine = new HybridMusicAudioEngine();
+
+    const appState = {
+      mode: 'exam', // 'exam' | 'practice'
+      practiceCategory: 'pitch',
+      studentId: '',
+      studentName: '',
+      questions: [],
+      userAnswers: [],
+      currentIndex: 0,
+      isSubmitted: false,
+      submittedTimestamp: '',
+      reviewFilter: 'all'
+    };
+
+    const screenLogin = document.getElementById('screen-login');
+    const screenQuiz = document.getElementById('screen-quiz');
+    const screenResults = document.getElementById('screen-results');
+
+    function showScreen(targetScreen) {
+      [screenLogin, screenQuiz, screenResults].forEach(el => el.classList.add('hidden'));
+      targetScreen.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function initHomeInstrumentDropdown() {
+      const select = document.getElementById('select-preview-instrument');
+      if (!select) return;
+      select.innerHTML = ORCHESTRAL_INSTRUMENTS.map(inst =>
+        `<option value="${inst.id}" class="bg-slate-900 text-slate-200">${inst.label}</option>`
+      ).join('');
+    }
+
+    // 同步音訊播放狀態與視覺音波動畫
+    audioEngine.onStateChange = (isPlaying, customStatus) => {
+      const btnPlay = document.getElementById('btn-play-audio');
+      const playText = document.getElementById('play-btn-text');
+      const btnStop = document.getElementById('btn-stop-audio');
+      const visualizer = document.getElementById('audio-visualizer');
+      const statusText = document.getElementById('audio-status-text');
+      const homeBanner = document.getElementById('home-audio-banner');
+      const homeStatus = document.getElementById('home-audio-status');
+
+      if (isPlaying) {
+        if (btnPlay) {
+          btnPlay.classList.remove('bg-indigo-600', 'hover:bg-indigo-500', 'text-white');
+          btnPlay.classList.add('bg-amber-500', 'hover:bg-amber-400', 'text-slate-950');
+        }
+        if (playText) playText.textContent = '重新播放音訊';
+        if (btnStop) btnStop.classList.remove('hidden');
+        if (visualizer) {
+          visualizer.classList.remove('opacity-40');
+          visualizer.querySelectorAll('.wave-bar').forEach(b => b.style.animationPlayState = 'running');
+        }
+        if (statusText) statusText.textContent = customStatus || '音訊播放中...';
+
+        if (!screenLogin.classList.contains('hidden') && homeBanner && homeStatus) {
+          homeBanner.classList.remove('hidden');
+          homeStatus.textContent = customStatus || '音訊試聽播放中...';
+        }
+      } else {
+        if (btnPlay) {
+          btnPlay.classList.remove('bg-amber-500', 'hover:bg-amber-400', 'text-slate-950');
+          btnPlay.classList.add('bg-indigo-600', 'hover:bg-indigo-500', 'text-white');
+        }
+        if (playText) playText.textContent = '播放題目音訊';
+        if (btnStop) btnStop.classList.add('hidden');
+        if (visualizer) {
+          visualizer.classList.add('opacity-40');
+          visualizer.querySelectorAll('.wave-bar').forEach(b => b.style.animationPlayState = 'paused');
+        }
+        if (statusText) statusText.textContent = '尚未播放（可點擊重新聆聽）';
+        if (homeBanner) homeBanner.classList.add('hidden');
+      }
+    };
+
+    // 同步管弦樂 20 秒播放進度條
+    audioEngine.onOrchestraProgress = (elapsedSec, totalSec, active) => {
+      const timeLabel = document.getElementById('orchestra-time-label');
+      const fillBar = document.getElementById('orchestra-progress-fill');
+      if (!timeLabel || !fillBar) return;
+
+      const secInt = Math.min(Math.floor(elapsedSec), totalSec);
+      const secStr = String(secInt).padStart(2, '0');
+      timeLabel.textContent = `00:${secStr} / 00:${totalSec}`;
+      fillBar.style.width = active ? `${Math.min(100, (elapsedSec / totalSec) * 100)}%` : '0%';
+    };
+
+    // 首頁雙模式分頁切換（正式測驗 50 題 vs 分類練習 20 題）
+    const tabModeExam = document.getElementById('tab-mode-exam');
+    const tabModePractice = document.getElementById('tab-mode-practice');
+    const panelModeExam = document.getElementById('panel-mode-exam');
+    const panelModePractice = document.getElementById('panel-mode-practice');
+
+    tabModeExam.addEventListener('click', () => {
+      audioEngine.stopAll();
+      tabModeExam.className = 'py-3 px-4 rounded-xl bg-indigo-600 text-white font-bold text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2.5';
+      tabModePractice.className = 'py-3 px-4 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 font-bold text-sm sm:text-base transition flex items-center justify-center gap-2.5';
+      panelModeExam.classList.remove('hidden');
+      panelModePractice.classList.add('hidden');
+    });
+
+    tabModePractice.addEventListener('click', () => {
+      audioEngine.stopAll();
+      tabModePractice.className = 'py-3 px-4 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2.5';
+      tabModeExam.className = 'py-3 px-4 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 font-bold text-sm sm:text-base transition flex items-center justify-center gap-2.5';
+      panelModePractice.classList.remove('hidden');
+      panelModeExam.classList.add('hidden');
+    });
+
+    // 首頁試聽控制與管弦樂音源模式切換
+    const selectOrchSource = document.getElementById('select-orchestra-source');
+    const inputLocalFiles = document.getElementById('input-local-audio-files');
+
+    selectOrchSource.addEventListener('change', (e) => {
+      const val = e.target.value;
+      audioEngine.stopAll();
+      if (val === 'local_folder') {
+        inputLocalFiles.click();
+      } else {
+        audioEngine.orchestraSourceMode = val;
+      }
+    });
+
+    inputLocalFiles.addEventListener('change', (e) => {
+      const files = e.target.files;
+      if (!files || files.length === 0) {
+        selectOrchSource.value = audioEngine.orchestraSourceMode;
+        return;
+      }
+      const matched = audioEngine.registerLocalAudioFiles(files);
+      audioEngine.orchestraSourceMode = 'local_folder';
+      const homeBanner = document.getElementById('home-audio-banner');
+      const homeStatus = document.getElementById('home-audio-status');
+      if (homeBanner && homeStatus) {
+        homeBanner.classList.remove('hidden');
+        homeStatus.textContent = `✅ 已成功載入並配對 ${matched} / 24 種本機管弦樂音檔！現在可直接試聽或開始測驗。`;
+      }
+    });
+
+    document.getElementById('btn-orch-synth-fallback').addEventListener('click', () => {
+      const q = appState.questions[appState.currentIndex];
+      if (q && q.category === 'timbre') {
+        audioEngine.playOrchestralSynthFallback20Sec(q.payload.instrument);
+      }
+    });
+
+    document.getElementById('btn-test-sound').addEventListener('click', () => {
+      audioEngine.playPianoTest();
+    });
+
+    document.getElementById('btn-test-orchestra').addEventListener('click', () => {
+      const selectedId = document.getElementById('select-preview-instrument').value;
+      const inst = ORCHESTRAL_INSTRUMENTS.find(x => x.id === selectedId) || ORCHESTRAL_INSTRUMENTS[0];
+      audioEngine.playOrchestralTrack20Sec(inst, true);
+    });
+
+    document.getElementById('btn-home-stop-audio').addEventListener('click', () => {
+      audioEngine.stopAll();
+    });
+
+    // 啟動正式測驗 (50 題)
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const idVal = document.getElementById('input-student-id').value.trim();
+      const nameVal = document.getElementById('input-student-name').value.trim();
+      const errBox = document.getElementById('login-error-box');
+
+      if (!idVal || !nameVal) {
+        errBox.classList.remove('hidden');
+        return;
+      }
+      errBox.classList.add('hidden');
+
+      startSession({
+        mode: 'exam',
+        studentId: idVal,
+        studentName: nameVal
+      });
+    });
+
+    // 啟動分類練習模式 (單科 20 題)
+    document.querySelectorAll('.practice-cat-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cat = btn.getAttribute('data-practice-cat');
+        startSession({
+          mode: 'practice',
+          practiceCategory: cat,
+          studentId: 'PRACTICE',
+          studentName: '自主練習學員'
+        });
+      });
+    });
+
+    function startSession({ mode, practiceCategory = 'pitch', studentId = '', studentName = '' }) {
+      audioEngine.ensureContext();
+      audioEngine.stopAll();
+
+      appState.mode = mode;
+      appState.practiceCategory = practiceCategory;
+      appState.studentId = studentId;
+      appState.studentName = studentName;
+      appState.questions = mode === 'exam'
+        ? generateExamQuestions()
+        : generatePracticeQuestions(practiceCategory, 20);
+      appState.userAnswers = new Array(appState.questions.length).fill(null);
+      appState.currentIndex = 0;
+      appState.isSubmitted = false;
+      appState.reviewFilter = 'all';
+
+      const modeBadge = document.getElementById('display-mode-badge');
+      const dispName = document.getElementById('display-student-name');
+      const dispId = document.getElementById('display-student-id');
+      const dispSub = document.getElementById('display-subtitle');
+      const submitLabel = document.getElementById('btn-submit-label');
+
+      if (mode === 'exam') {
+        modeBadge.textContent = '正式測驗 (50題)';
+        modeBadge.className = 'px-2 py-0.5 rounded-md bg-indigo-600 text-white text-xs';
+        dispName.textContent = studentName;
+        dispId.textContent = studentId;
+        dispId.classList.remove('hidden');
+        dispSub.textContent = '音樂基礎與管弦聽力測驗 • 每題 2 分 • 滿分 100 分';
+        submitLabel.textContent = '交卷並查看成績';
+      } else {
+        const catName = CATEGORY_META[practiceCategory].name;
+        modeBadge.textContent = '分類練習 (20題)';
+        modeBadge.className = 'px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 text-xs font-extrabold';
+        dispName.textContent = `${catName}特訓`;
+        dispId.classList.add('hidden');
+        dispSub.textContent = '單科 20 題連練模式 • 送出後立即顯示正確答案與詳解';
+        submitLabel.textContent = '完成練習並對答案';
+      }
+
+      renderQuestionNav();
+      renderCurrentQuestion();
+      showScreen(screenQuiz);
+    }
+
+    // 渲染右側題目快速導覽網格
+    function renderQuestionNav() {
+      const container = document.getElementById('question-nav-groups');
+      const total = appState.questions.length;
+
+      if (appState.mode === 'exam') {
+        const groups = [
+          { title: '一、音高辨別 (1–10)', start: 0, end: 9 },
+          { title: '二、音程辨別 (11–20)', start: 10, end: 19 },
+          { title: '三、管弦樂音色 (21–30)', start: 20, end: 29 },
+          { title: '四、節奏辨別 (31–40)', start: 30, end: 39 },
+          { title: '五、和弦辨別 (41–50)', start: 40, end: 49 }
+        ];
+
+        container.innerHTML = groups.map(g => {
+          const btns = [];
+          for (let i = g.start; i <= g.end; i++) {
+            btns.push(buildNavButtonHtml(i));
+          }
+          return `
+            <div>
+              <div class="text-xs font-bold text-slate-400 mb-2">${g.title}</div>
+              <div class="grid grid-cols-5 gap-1.5">${btns.join('')}</div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        const catName = CATEGORY_META[appState.practiceCategory].name;
+        const btns = [];
+        for (let i = 0; i < total; i++) {
+          btns.push(buildNavButtonHtml(i));
+        }
+        container.innerHTML = `
+          <div>
+            <div class="text-xs font-bold text-amber-300 mb-2">${catName}練習題目 (1–${total})</div>
+            <div class="grid grid-cols-5 gap-2">${btns.join('')}</div>
+          </div>
+        `;
+      }
+
+      container.querySelectorAll('[data-nav-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-nav-idx'));
+          goToQuestion(idx);
+        });
+      });
+    }
+
+    function buildNavButtonHtml(idx) {
+      const isCurrent = idx === appState.currentIndex;
+      const isAnswered = appState.userAnswers[idx] !== null;
+
+      let cls = 'h-9 rounded-xl font-mono text-xs font-bold border transition flex items-center justify-center ';
+      if (isCurrent) {
+        cls += 'bg-indigo-600 border-indigo-400 text-white shadow-md shadow-indigo-600/30';
+      } else if (isAnswered) {
+        cls += 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/30';
+      } else {
+        cls += 'bg-slate-800/80 border-slate-700 text-slate-400 hover:bg-slate-700 hover:text-white';
+      }
+
+      return `<button type="button" data-nav-idx="${idx}" class="${cls}">${idx + 1}</button>`;
+    }
+
+    function goToQuestion(idx) {
+      if (idx < 0 || idx >= appState.questions.length) return;
+      audioEngine.stopAll();
+      appState.currentIndex = idx;
+      renderCurrentQuestion();
+      renderQuestionNav();
+    }
+
+    function renderCurrentQuestion() {
+      const idx = appState.currentIndex;
+      const total = appState.questions.length;
+      const q = appState.questions[idx];
+      const answeredCount = appState.userAnswers.filter(a => a !== null).length;
+
+      const nextQ = appState.questions[idx + 1];
+      if (nextQ && nextQ.category === 'timbre') {
+        audioEngine.preloadOrchestralInstrument(nextQ.payload.instrument);
+      }
+
+      document.getElementById('header-current-q').textContent = `${idx + 1} / ${total}`;
+      document.getElementById('header-answered-count').textContent = `${answeredCount} / ${total}`;
+      document.getElementById('quiz-progress-bar').style.width = `${(answeredCount / total) * 100}%`;
+
+      document.getElementById('q-number-badge').textContent = `第 ${idx + 1} 題`;
+      document.getElementById('q-category-badge').textContent = q.categoryName;
+      document.getElementById('q-points-badge').textContent =
+        appState.mode === 'exam' ? `單選題 • ${q.points} 分` : `練習單選題 • 第 ${idx + 1} / ${total} 題`;
+
+      document.getElementById('q-prompt-text').textContent = q.prompt;
+      document.getElementById('q-sub-hint').textContent = q.hint;
+
+      // 管弦樂專屬 20 秒進度框顯示切換
+      const orchBox = document.getElementById('orchestra-timer-box');
+      if (q.category === 'timbre') {
+        orchBox.classList.remove('hidden');
+        document.getElementById('orchestra-stream-badge').innerHTML =
+          `<span>🎻 管弦樂團實錄音色（每題播放 20 秒）</span>`;
+        document.getElementById('orchestra-time-label').textContent = '00:00 / 00:20';
+        document.getElementById('orchestra-progress-fill').style.width = '0%';
+      } else {
+        orchBox.classList.add('hidden');
+      }
+
+      // 渲染四個單選題選項
+      const letters = ['A', 'B', 'C', 'D'];
+      const selectedIdx = appState.userAnswers[idx];
+      const optionsContainer = document.getElementById('options-container');
+
+      optionsContainer.innerHTML = q.options.map((optText, optIdx) => {
+        const isSelected = selectedIdx === optIdx;
+        const cardCls = isSelected
+          ? 'border-indigo-500 bg-indigo-600/20 text-white shadow-lg shadow-indigo-600/15'
+          : 'border-slate-800 bg-slate-950/70 hover:bg-slate-800/70 hover:border-slate-600 text-slate-200';
+        const badgeCls = isSelected
+          ? 'bg-indigo-500 text-white'
+          : 'bg-slate-800 text-slate-400 group-hover:text-white';
+
+        return `
+          <button type="button" data-opt-idx="${optIdx}"
+            class="option-btn group w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5 ${cardCls}">
+            <span class="w-9 h-9 rounded-xl font-mono font-extrabold text-sm flex items-center justify-center shrink-0 transition ${badgeCls}">
+              ${letters[optIdx]}
+            </span>
+            <span class="font-semibold text-sm sm:text-base leading-snug break-words">${optText}</span>
+          </button>
+        `;
+      }).join('');
+
+      optionsContainer.querySelectorAll('.option-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chosen = Number(btn.getAttribute('data-opt-idx'));
+          selectAnswer(chosen);
+        });
+      });
+
+      document.getElementById('btn-prev-q').disabled = idx === 0;
+      document.getElementById('btn-next-q').disabled = idx === total - 1;
+    }
+
+    function selectAnswer(optIdx) {
+      appState.userAnswers[appState.currentIndex] = optIdx;
+      renderCurrentQuestion();
+      renderQuestionNav();
+    }
+
+    // 播放與停止題目音訊按鈕
+    document.getElementById('btn-play-audio').addEventListener('click', () => {
+      const q = appState.questions[appState.currentIndex];
+      audioEngine.playQuestion(q);
+    });
+
+    document.getElementById('btn-stop-audio').addEventListener('click', () => {
+      audioEngine.stopAll();
+    });
+
+    document.getElementById('btn-prev-q').addEventListener('click', () => {
+      goToQuestion(appState.currentIndex - 1);
+    });
+
+    document.getElementById('btn-next-q').addEventListener('click', () => {
+      goToQuestion(appState.currentIndex + 1);
+    });
+
+    document.getElementById('btn-back-home').addEventListener('click', () => {
+      audioEngine.stopAll();
+      showScreen(screenLogin);
+    });
+
+    // 鍵盤快捷鍵支援 (空白鍵播放/停止、1-4 選答、左右鍵換題)
+    document.addEventListener('keydown', (e) => {
+      if (screenQuiz.classList.contains('hidden')) return;
+      if (!document.getElementById('modal-submit-confirm').classList.contains('hidden')) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (audioEngine.isPlaying) {
+          audioEngine.stopAll();
+        } else {
+          audioEngine.playQuestion(appState.questions[appState.currentIndex]);
+        }
+      } else if (e.key === 'ArrowLeft') {
+        goToQuestion(appState.currentIndex - 1);
+      } else if (e.key === 'ArrowRight') {
+        goToQuestion(appState.currentIndex + 1);
+      } else if (['1', '2', '3', '4'].includes(e.key)) {
+        selectAnswer(Number(e.key) - 1);
+      } else if (['a', 'b', 'c', 'd', 'A', 'B', 'C', 'D'].includes(e.key)) {
+        const map = { a: 0, b: 1, c: 2, d: 3 };
+        selectAnswer(map[e.key.toLowerCase()]);
+      }
+    });
+
+    // =========================================================================
+    // 5. 交卷確認視窗與自動閱卷結算
+    // =========================================================================
+    const submitModal = document.getElementById('modal-submit-confirm');
+
+    document.getElementById('btn-submit-exam').addEventListener('click', () => {
+      const unansweredNums = [];
+      appState.userAnswers.forEach((ans, idx) => {
+        if (ans === null) unansweredNums.push(idx + 1);
+      });
+
+      const titleEl = document.getElementById('modal-confirm-title');
+      const msgEl = document.getElementById('modal-confirm-message');
+      const listEl = document.getElementById('modal-unanswered-list');
+
+      if (appState.mode === 'exam') {
+        titleEl.textContent = '確認要立即交卷嗎？';
+      } else {
+        titleEl.textContent = '確認要送出本次練習並對答案嗎？';
+      }
+
+      if (unansweredNums.length > 0) {
+        msgEl.textContent = `您還有 ${unansweredNums.length} 題尚未作答（未作答題目以 0 分計算），確定要直接送出嗎？`;
+        listEl.classList.remove('hidden');
+        listEl.textContent = `未作答題號：第 ${unansweredNums.join(', ')} 題`;
+      } else {
+        msgEl.textContent = '所有題目皆已作答完成！送出後將立即顯示成績與每題標準答案。';
+        listEl.classList.add('hidden');
+      }
+
+      submitModal.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-modal-cancel').addEventListener('click', () => {
+      submitModal.classList.add('hidden');
+    });
+
+    document.getElementById('btn-modal-confirm').addEventListener('click', () => {
+      submitModal.classList.add('hidden');
+      finalizeAndShowResults();
+    });
+
+    function finalizeAndShowResults() {
+      audioEngine.stopAll();
+      appState.isSubmitted = true;
+
+      const now = new Date();
+      appState.submittedTimestamp = now.toLocaleString('zh-TW', { hour12: false });
+
+      const totalQ = appState.questions.length;
+      let correctCount = 0;
+      const catStats = {
+        pitch:    { name: '音高辨別',   correct: 0, total: 0 },
+        interval: { name: '音程辨別',   correct: 0, total: 0 },
+        timbre:   { name: '管弦樂音色', correct: 0, total: 0 },
+        rhythm:   { name: '節奏辨別',   correct: 0, total: 0 },
+        chord:    { name: '和弦辨別',   correct: 0, total: 0 }
+      };
+
+      appState.questions.forEach((q, idx) => {
+        const isRight = appState.userAnswers[idx] === q.correctIndex;
+        catStats[q.category].total++;
+        if (isRight) {
+          correctCount++;
+          catStats[q.category].correct++;
+        }
+      });
+
+      const wrongCount = totalQ - correctCount;
+      const totalScore = appState.mode === 'exam'
+        ? correctCount * 2
+        : Math.round((correctCount / totalQ) * 100);
+
+      let grade = '待加強 (C)';
+      if (totalScore >= 90) grade = '特優 (A+)';
+      else if (totalScore >= 80) grade = '優良 (A)';
+      else if (totalScore >= 70) grade = '佳作 (B)';
+      else if (totalScore >= 60) grade = '及格 (C+)';
+
+      const resModePill = document.getElementById('res-mode-pill');
+      const resMainTitle = document.getElementById('res-main-title');
+      const resStudentMeta = document.getElementById('res-student-meta');
+      const breakdownSection = document.getElementById('res-breakdown-section');
+      const restartLabel = document.getElementById('btn-restart-label');
+
+      if (appState.mode === 'exam') {
+        resModePill.textContent = '正式測驗已完成 • 系統自動閱卷報告';
+        resMainTitle.textContent = '聽力測驗成績單與逐題標準答案';
+        resStudentMeta.classList.remove('hidden');
+        document.getElementById('res-student-id').textContent = appState.studentId;
+        document.getElementById('res-student-name').textContent = appState.studentName;
+        document.getElementById('res-timestamp').textContent = appState.submittedTimestamp;
+        document.getElementById('res-score-label').textContent = '總得分 (每題 2 分)';
+        document.getElementById('res-max-score').textContent = '/ 100 分';
+        breakdownSection.classList.remove('hidden');
+        restartLabel.textContent = '重新隨機出題測驗';
+
+        const grid = document.getElementById('category-breakdown-grid');
+        grid.innerHTML = Object.keys(catStats).map(catKey => {
+          const st = catStats[catKey];
+          const score = st.correct * 2;
+          const pct = (score / 20) * 100;
+          return `
+            <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-200">${st.name}</span>
+                <span class="font-mono font-extrabold text-amber-400">${score} / 20 分</span>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-indigo-500 rounded-full" style="width: ${pct}%"></div>
+              </div>
+              <div class="text-[11px] text-slate-400">答對 ${st.correct} / ${st.total} 題</div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        const catName = CATEGORY_META[appState.practiceCategory].name;
+        resModePill.textContent = `分類練習完成 • ${catName} 20 題特訓報告`;
+        resMainTitle.textContent = `${catName}練習結果與標準答案對照`;
+        resStudentMeta.classList.add('hidden');
+        document.getElementById('res-score-label').textContent = '練習正確率分數';
+        document.getElementById('res-max-score').textContent = `/ 100 分 (${correctCount}/${totalQ}題)`;
+        breakdownSection.classList.add('hidden');
+        restartLabel.textContent = `再練一回 ${catName} (20 題)`;
+      }
+
+      document.getElementById('res-total-score').textContent = totalScore;
+      document.getElementById('res-correct-count').textContent = correctCount;
+      document.getElementById('res-wrong-count').textContent = wrongCount;
+      document.getElementById('res-grade-badge').textContent = `等級：${grade}`;
+
+      document.getElementById('tab-all-count').textContent = totalQ;
+      document.getElementById('tab-wrong-count').textContent = wrongCount;
+      document.getElementById('tab-correct-count').textContent = correctCount;
+
+      renderReviewList('all');
+      showScreen(screenResults);
+    }
+
+    function renderReviewList(filter) {
+      appState.reviewFilter = filter;
+      const letters = ['A', 'B', 'C', 'D'];
+      const container = document.getElementById('review-list-container');
+
+      document.querySelectorAll('.filter-tab').forEach(tab => {
+        const isMatch = tab.getAttribute('data-filter') === filter;
+        tab.className = isMatch
+          ? 'filter-tab px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white transition'
+          : 'filter-tab px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition';
+      });
+
+      const items = appState.questions
+        .map((q, idx) => ({
+          q,
+          idx,
+          userAns: appState.userAnswers[idx],
+          isCorrect: appState.userAnswers[idx] === q.correctIndex
+        }))
+        .filter(item => {
+          if (filter === 'wrong') return !item.isCorrect;
+          if (filter === 'correct') return item.isCorrect;
+          return true;
+        });
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 text-center rounded-2xl bg-slate-950/70 border border-slate-800 text-slate-400 text-sm">
+            此篩選分類下目前沒有題目！
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(({ q, idx, userAns, isCorrect }) => {
+        const borderCls = isCorrect
+          ? 'border-emerald-500/30 bg-emerald-950/10'
+          : 'border-rose-500/35 bg-rose-950/10';
+        const statusBadge = isCorrect
+          ? '<span class="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-xs font-bold">✓ 答對 (+2分)</span>'
+          : '<span class="px-2.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 text-xs font-bold">✕ 答錯 (0分)</span>';
+
+        const userChoiceText = userAns !== null
+          ? `(${letters[userAns]}) ${q.options[userAns]}`
+          : '（未作答）';
+        const correctChoiceText = `(${letters[q.correctIndex]}) ${q.correctText}`;
+
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl border ${borderCls} flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono font-extrabold text-sm text-white">第 ${idx + 1} 題</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-xs font-semibold">${q.categoryName}</span>
+                ${statusBadge}
+              </div>
+              <p class="text-sm text-slate-300 font-medium">${q.prompt}</p>
+              <div class="pt-1 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 text-xs sm:text-sm">
+                <div class="${isCorrect ? 'text-emerald-300' : 'text-rose-300'}">
+                  <span class="text-slate-400">您的作答：</span>
+                  <strong>${userChoiceText}</strong>
+                </div>
+                <div class="text-amber-300">
+                  <span class="text-slate-400">正確答案：</span>
+                  <strong>${correctChoiceText}</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" data-replay-idx="${idx}"
+                class="replay-review-btn px-4 py-2 rounded-xl bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white font-bold text-xs transition flex items-center gap-1.5 border border-slate-700">
+                <span>🔊 重聽題目</span>
+              </button>
+              <button type="button" class="stop-review-btn px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-600/30 text-slate-400 hover:text-rose-300 font-bold text-xs transition border border-slate-700">
+                ⏹ 停止
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.replay-review-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qIdx = Number(btn.getAttribute('data-replay-idx'));
+          audioEngine.playQuestion(appState.questions[qIdx]);
+        });
+      });
+
+      container.querySelectorAll('.stop-review-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          audioEngine.stopAll();
+        });
+      });
+    }
+
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        renderReviewList(tab.getAttribute('data-filter'));
+      });
+    });
+
+    // 匯出 CSV 成績單
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const letters = ['A', 'B', 'C', 'D'];
+      const rows = [
+        ['題號', '評量類別', '考生作答', '標準答案', '是否正確', '得分']
+      ];
+
+      let sum = 0;
+      appState.questions.forEach((q, idx) => {
+        const ans = appState.userAnswers[idx];
+        const isRight = ans === q.correctIndex;
+        const pts = isRight ? 2 : 0;
+        sum += pts;
+        rows.push([
+          idx + 1,
+          q.categoryName,
+          ans !== null ? `(${letters[ans]}) ${q.options[ans]}` : '未作答',
+          `(${letters[q.correctIndex]}) ${q.correctText}`,
+          isRight ? '正確' : '錯誤',
+          pts
+        ]);
+      });
+
+      rows.push([]);
+      rows.push(['學號', appState.studentId || '練習模式', '姓名', appState.studentName || '-', '總分', sum]);
+
+      const csvContent = '\uFEFF' + rows.map(r =>
+        r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+      ).join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const prefix = appState.mode === 'exam' ? `${appState.studentId}_${appState.studentName}` : `練習_${appState.practiceCategory}`;
+      a.download = `聽力測驗成績_${prefix}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // 重新出題按鈕 & 返回首頁按鈕
+    document.getElementById('btn-restart-exam').addEventListener('click', () => {
+      startSession({
+        mode: appState.mode,
+        practiceCategory: appState.practiceCategory,
+        studentId: appState.studentId,
+        studentName: appState.studentName
+      });
+    });
+
+    document.getElementById('btn-results-home').addEventListener('click', () => {
+      audioEngine.stopAll();
+      showScreen(screenLogin);
+    });
+
+    // 頁面載入完成後初始化首頁下拉選單
+    window.addEventListener('DOMContentLoaded', () => {
+      initHomeInstrumentDropdown();
+    });
+  </script>
+</body>
+</html>
