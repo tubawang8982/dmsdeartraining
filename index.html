@@ -50,7 +50,6 @@
     .wave-bar:nth-child(4) { animation-delay: 0.45s; }
     .wave-bar:nth-child(5) { animation-delay: 0.2s; }
 
-    /* 自訂捲軸樣式 */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -87,13 +86,17 @@
                 <span id="piano-status-dot" class="w-2 h-2 rounded-full bg-indigo-400"></span>
                 <span id="piano-status-text">鋼琴音源：點擊試聽啟動平台鋼琴</span>
               </span>
+              <span id="orch-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold">
+                <span id="orch-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span id="orch-status-text">管弦樂庫：等待連線檢測</span>
+              </span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
               音樂基礎與管弦聽力訓練測驗系統
             </h1>
           </div>
 
-          <!-- 測試平台鋼琴與雲端管弦樂音色列 -->
+          <!-- 測試平台鋼琴與管弦樂音色列 -->
           <div class="flex flex-wrap items-center gap-2.5">
             <button type="button" id="btn-test-sound"
               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-amber-300 font-semibold text-xs sm:text-sm transition shadow-lg">
@@ -107,8 +110,8 @@
             <div class="inline-flex flex-wrap items-center gap-1.5 bg-slate-950/90 border border-slate-700 rounded-2xl p-1.5 shadow-lg">
               <select id="select-orchestra-source" aria-label="選擇管弦樂音源模式"
                 class="bg-slate-900 text-indigo-300 border border-slate-700 text-xs font-bold px-2.5 py-1.5 rounded-xl focus:outline-none">
-                <option value="relative_audio">🌐 GitHub 音色庫 (./audio/)</option>
-                <option value="local_folder">📂 測試本機音檔資料夾</option>
+                <option value="relative_audio">🌐 GitHub 音色庫 (自動偵測)</option>
+                <option value="local_folder">📂 載入本機音檔資料夾</option>
               </select>
               <input type="file" id="input-local-audio-files" multiple accept="audio/*" class="hidden" />
               <select id="select-preview-instrument" aria-label="選擇管弦樂器試聽"
@@ -123,11 +126,11 @@
           </div>
         </div>
 
-        <!-- 首頁試聽狀態提示條 -->
+        <!-- 首頁試聽狀態與診斷提示條 -->
         <div id="home-audio-banner" class="hidden mt-3 p-3.5 rounded-2xl bg-slate-950/95 border border-indigo-500/40 text-xs">
           <div class="flex items-center justify-between gap-2">
             <span id="home-audio-status" class="text-amber-300 font-semibold">準備播放管弦樂音檔...</span>
-            <button type="button" id="btn-home-stop-audio" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 font-bold">停止試聽</button>
+            <button type="button" id="btn-home-stop-audio" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 font-bold shrink-0">停止 / 關閉提示</button>
           </div>
         </div>
 
@@ -278,7 +281,6 @@
 
         <!-- 五大練習類別卡片 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <!-- 1. 音高 -->
           <button type="button" data-practice-cat="pitch"
             class="practice-cat-card group text-left p-5 rounded-2xl bg-slate-950/80 hover:bg-indigo-950/40 border border-slate-800 hover:border-indigo-500 transition-all flex flex-col justify-between gap-4 shadow-lg">
             <div>
@@ -296,7 +298,6 @@
             </div>
           </button>
 
-          <!-- 2. 音程 -->
           <button type="button" data-practice-cat="interval"
             class="practice-cat-card group text-left p-5 rounded-2xl bg-slate-950/80 hover:bg-indigo-950/40 border border-slate-800 hover:border-indigo-500 transition-all flex flex-col justify-between gap-4 shadow-lg">
             <div>
@@ -314,7 +315,6 @@
             </div>
           </button>
 
-          <!-- 3. 管弦樂音色 -->
           <button type="button" data-practice-cat="timbre"
             class="practice-cat-card group text-left p-5 rounded-2xl bg-slate-950/80 hover:bg-indigo-950/40 border border-slate-800 hover:border-amber-500 transition-all flex flex-col justify-between gap-4 shadow-lg">
             <div>
@@ -332,7 +332,6 @@
             </div>
           </button>
 
-          <!-- 4. 節奏 -->
           <button type="button" data-practice-cat="rhythm"
             class="practice-cat-card group text-left p-5 rounded-2xl bg-slate-950/80 hover:bg-indigo-950/40 border border-slate-800 hover:border-emerald-500 transition-all flex flex-col justify-between gap-4 shadow-lg">
             <div>
@@ -350,7 +349,6 @@
             </div>
           </button>
 
-          <!-- 5. 和弦 -->
           <button type="button" data-practice-cat="chord"
             class="practice-cat-card group text-left p-5 rounded-2xl bg-slate-950/80 hover:bg-indigo-950/40 border border-slate-800 hover:border-purple-500 transition-all flex flex-col justify-between gap-4 shadow-lg">
             <div>
@@ -710,49 +708,70 @@
     /**
      * 音樂基礎與管弦聽力訓練測驗系統
      * 1. 線上真實平台鋼琴音色引擎 (Salamander Grand Piano 全音域採樣 + 物理合成備援)
-     * 2. 24 種管弦樂團實錄音色庫播放引擎 (Google Drive 內嵌防劇透播放器 / 本機音檔資料夾 / 外部部署資料夾 + 20 秒嚴格計時)
+     * 2. 24 種管弦樂團實錄音色庫播放引擎 (GitHub 儲存庫自動掃描多格式檔名相容 + 本機資料夾測試 + 20 秒嚴格計時)
      * 3. 正式測驗模式 (50 題，每題 2 分) & 分類練習模式 (單科 20 題連練)
      */
 
     // =========================================================================
-    // 1. 24 種管弦樂器真實音色庫資料庫 (對應 GitHub 同專案 ./audio/ 資料夾)
+    // 1. 24 種管弦樂器真實音色庫資料庫 (含中英文別名以自動比對各種檔名寫法)
     // =========================================================================
     const ORCHESTRAL_INSTRUMENTS = [
       // 木管樂器組 (Woodwinds)
-      { id: 'flute',         name: '長笛',         en: 'Flute',         slug: 'flute',         family: 'woodwind',   fallbackMidi: 74 },
-      { id: 'piccolo',       name: '短笛',         en: 'Piccolo',       slug: 'piccolo',       family: 'woodwind',   fallbackMidi: 84 },
-      { id: 'oboe',          name: '雙簧管',       en: 'Oboe',          slug: 'oboe',          family: 'woodwind',   fallbackMidi: 69 },
-      { id: 'english_horn',  name: '英國管',       en: 'English Horn',  slug: 'english_horn',  family: 'woodwind',   fallbackMidi: 62 },
-      { id: 'clarinet',      name: '降B調單簧管',  en: 'Clarinet',      slug: 'clarinet',      family: 'woodwind',   fallbackMidi: 64 },
-      { id: 'bass_clarinet', name: '低音單簧管',   en: 'Bass Clarinet', slug: 'bass_clarinet', family: 'woodwind',   fallbackMidi: 48 },
-      { id: 'bassoon',       name: '低音管',       en: 'Bassoon',       slug: 'bassoon',       family: 'woodwind',   fallbackMidi: 45 },
-      { id: 'saxophone',     name: '薩氏管',       en: 'Saxophone',     slug: 'saxophone',     family: 'woodwind',   fallbackMidi: 60 },
+      { id: 'flute',         name: '長笛',         en: 'Flute',         slug: 'flute',         aliases: ['flute', '長笛'], family: 'woodwind',   fallbackMidi: 74 },
+      { id: 'piccolo',       name: '短笛',         en: 'Piccolo',       slug: 'piccolo',       aliases: ['piccolo', '短笛'], family: 'woodwind',   fallbackMidi: 84 },
+      { id: 'oboe',          name: '雙簧管',       en: 'Oboe',          slug: 'oboe',          aliases: ['oboe', '雙簧管'], family: 'woodwind',   fallbackMidi: 69 },
+      { id: 'english_horn',  name: '英國管',       en: 'English Horn',  slug: 'english_horn',  aliases: ['english horn', 'english_horn', '英國管'], family: 'woodwind',   fallbackMidi: 62 },
+      { id: 'clarinet',      name: '降B調單簧管',  en: 'Clarinet',      slug: 'clarinet',      aliases: ['clarinet', 'bb clarinet', 'b flat clarinet', '降b調單簧管', '單簧管'], family: 'woodwind',   fallbackMidi: 64 },
+      { id: 'bass_clarinet', name: '低音單簧管',   en: 'Bass Clarinet', slug: 'bass_clarinet', aliases: ['bass clarinet', 'bass_clarinet', '低音單簧管'], family: 'woodwind',   fallbackMidi: 48 },
+      { id: 'bassoon',       name: '低音管',       en: 'Bassoon',       slug: 'bassoon',       aliases: ['bassoon', '低音管'], family: 'woodwind',   fallbackMidi: 45 },
+      { id: 'saxophone',     name: '薩氏管',       en: 'Saxophone',     slug: 'saxophone',     aliases: ['saxophone', 'alto saxophone', 'sax', '薩氏管', '薩克斯風'], family: 'woodwind',   fallbackMidi: 60 },
 
       // 銅管樂器組 (Brass)
-      { id: 'horn',          name: '法國號',       en: 'Horn',          slug: 'horn',          family: 'brass',      fallbackMidi: 55 },
-      { id: 'trumpet',       name: '降B調小號',    en: 'Trumpet',       slug: 'trumpet',       family: 'brass',      fallbackMidi: 67 },
-      { id: 'trombone',      name: '長號',         en: 'Trombone',      slug: 'trombone',      family: 'brass',      fallbackMidi: 50 },
-      { id: 'euphonium',     name: '粗管上低音號', en: 'Euphonium',     slug: 'euphonium',     family: 'brass',      fallbackMidi: 52 },
-      { id: 'tuba',          name: '低音號',       en: 'Tuba',          slug: 'tuba',          family: 'brass',      fallbackMidi: 38 },
+      { id: 'horn',          name: '法國號',       en: 'Horn',          slug: 'horn',          aliases: ['french horn', 'horn', '法國號'], family: 'brass',      fallbackMidi: 55 },
+      { id: 'trumpet',       name: '降B調小號',    en: 'Trumpet',       slug: 'trumpet',       aliases: ['trumpet', 'bb trumpet', 'b flat trumpet', '降b調小號', '小號'], family: 'brass',      fallbackMidi: 67 },
+      { id: 'trombone',      name: '長號',         en: 'Trombone',      slug: 'trombone',      aliases: ['trombone', '長號'], family: 'brass',      fallbackMidi: 50 },
+      { id: 'euphonium',     name: '粗管上低音號', en: 'Euphonium',     slug: 'euphonium',     aliases: ['euphonium', '粗管上低音號', '上低音號'], family: 'brass',      fallbackMidi: 52 },
+      { id: 'tuba',          name: '低音號',       en: 'Tuba',          slug: 'tuba',          aliases: ['tuba', '低音號'], family: 'brass',      fallbackMidi: 38 },
 
       // 弦樂器組 (Strings)
-      { id: 'violin',        name: '小提琴',       en: 'Violin',        slug: 'violin',        family: 'strings',    fallbackMidi: 69 },
-      { id: 'viola',         name: '中提琴',       en: 'Viola',         slug: 'viola',         family: 'strings',    fallbackMidi: 60 },
-      { id: 'cello',         name: '大提琴',       en: 'Cello',         slug: 'cello',         family: 'strings',    fallbackMidi: 48 },
-      { id: 'contrabass',    name: '低音提琴',     en: 'Bass',          slug: 'contrabass',    family: 'strings',    fallbackMidi: 36 },
+      { id: 'violin',        name: '小提琴',       en: 'Violin',        slug: 'violin',        aliases: ['violin', '小提琴'], family: 'strings',    fallbackMidi: 69 },
+      { id: 'viola',         name: '中提琴',       en: 'Viola',         slug: 'viola',         aliases: ['viola', '中提琴'], family: 'strings',    fallbackMidi: 60 },
+      { id: 'cello',         name: '大提琴',       en: 'Cello',         slug: 'cello',         aliases: ['cello', 'violoncello', '大提琴'], family: 'strings',    fallbackMidi: 48 },
+      { id: 'contrabass',    name: '低音提琴',     en: 'Contrabass',    slug: 'contrabass',    aliases: ['contrabass', 'double bass', 'bass', '低音提琴'], family: 'strings',    fallbackMidi: 36 },
 
       // 敲擊樂器組 (Percussion)
-      { id: 'timpani',       name: '定音鼓',       en: 'Timpani',       slug: 'timpani',       family: 'percussion', fallbackMidi: 43 },
-      { id: 'bass_drum',     name: '大鼓',         en: 'Bass Drum',     slug: 'bass_drum',     family: 'percussion', fallbackMidi: 33 },
-      { id: 'snare_drum',    name: '小鼓',         en: 'Snare Drum',    slug: 'snare_drum',    family: 'percussion', fallbackMidi: 60 },
-      { id: 'marimba',       name: '馬林巴琴',     en: 'Marimba',       slug: 'marimba',       family: 'percussion', fallbackMidi: 55 },
-      { id: 'xylophone',     name: '高音木琴',     en: 'Xylophone',     slug: 'xylophone',     family: 'percussion', fallbackMidi: 76 },
-      { id: 'glockenspiel',  name: '鐘琴',         en: 'Glockenspiel',  slug: 'glockenspiel',  family: 'percussion', fallbackMidi: 84 },
-      { id: 'celesta',       name: '鋼片琴',       en: 'Celesta',       slug: 'celesta',       family: 'percussion', fallbackMidi: 72 }
+      { id: 'timpani',       name: '定音鼓',       en: 'Timpani',       slug: 'timpani',       aliases: ['timpani', '定音鼓'], family: 'percussion', fallbackMidi: 43 },
+      { id: 'bass_drum',     name: '大鼓',         en: 'Bass Drum',     slug: 'bass_drum',     aliases: ['bass drum', 'bass_drum', '大鼓'], family: 'percussion', fallbackMidi: 33 },
+      { id: 'snare_drum',    name: '小鼓',         en: 'Snare Drum',    slug: 'snare_drum',    aliases: ['snare drum', 'snare_drum', 'snare', '小鼓'], family: 'percussion', fallbackMidi: 60 },
+      { id: 'marimba',       name: '馬林巴琴',     en: 'Marimba',       slug: 'marimba',       aliases: ['marimba', '馬林巴琴', '馬林巴'], family: 'percussion', fallbackMidi: 55 },
+      { id: 'xylophone',     name: '高音木琴',     en: 'Xylophone',     slug: 'xylophone',     aliases: ['xylophone', '高音木琴', '木琴'], family: 'percussion', fallbackMidi: 76 },
+      { id: 'glockenspiel',  name: '鐘琴',         en: 'Glockenspiel',  slug: 'glockenspiel',  aliases: ['glockenspiel', '鐘琴'], family: 'percussion', fallbackMidi: 84 },
+      { id: 'celesta',       name: '鋼片琴',       en: 'Celesta',       slug: 'celesta',       aliases: ['celesta', '鋼片琴'], family: 'percussion', fallbackMidi: 72 }
     ].map(inst => ({
       ...inst,
       label: `${inst.name} (${inst.en})`
     }));
+
+    // 依別名長度由長到短建立比對索引，避免 "Clarinet" 誤配到 "Bass Clarinet"、"Bass" 誤配到 "Bass Drum"
+    const INSTRUMENT_MATCH_RULES = (() => {
+      const rules = [];
+      ORCHESTRAL_INSTRUMENTS.forEach(inst => {
+        inst.aliases.forEach(alias => {
+          rules.push({ inst, key: alias.toLowerCase().replace(/[_-]+/g, ' ').trim() });
+        });
+      });
+      return rules.sort((a, b) => b.key.length - a.key.length);
+    })();
+
+    function matchInstrumentByFilename(filename) {
+      const clean = filename.replace(/\.[^/.]+$/, '').toLowerCase().replace(/[_-]+/g, ' ').trim();
+      for (const rule of INSTRUMENT_MATCH_RULES) {
+        if (clean.includes(rule.key)) {
+          return rule.inst;
+        }
+      }
+      return null;
+    }
 
     // =========================================================================
     // 2. 線上真實平台鋼琴 + 24種管弦樂音檔播放引擎
@@ -793,13 +812,89 @@
         this.pianoLoadAttempted = false;
         this.pianoLoadedCount = 0;
 
-        // 管弦樂音源模式 ('relative_audio' 預設讀取 GitHub Pages ./audio/ | 'local_folder' 本機選取測試)
+        // 管弦樂音源模式 ('relative_audio' 預設讀取 GitHub Pages 同專案音檔 | 'local_folder' 本機選取測試)
         this.orchestraSourceMode = 'relative_audio';
+        this.githubDiscoveredUrls = new Map(); // 自動掃描 GitHub 儲存庫得到的實際相對路徑
         this.localAudioUrls = new Map();
         this.activeHtmlAudio = null;
         this.orchestraRafId = null;
         this.orchestraStartTime = 0;
         this.orchestraDurationSec = 20;
+      }
+
+      // 自動向 GitHub API 查詢目前網站儲存庫內實際上傳的音檔名稱（解決大小寫、空格、中文檔名或資料夾層級差異）
+      async discoverGitHubAudioFiles() {
+        const dotEl = document.getElementById('orch-status-dot');
+        const txtEl = document.getElementById('orch-status-text');
+        const host = window.location.hostname;
+
+        if (!host.endsWith('.github.io')) {
+          if (txtEl) txtEl.textContent = '管弦樂庫：等待連線測試';
+          return;
+        }
+
+        if (txtEl) txtEl.textContent = '管弦樂庫：正在掃描 GitHub 音檔...';
+
+        try {
+          const owner = host.split('.')[0];
+          const pathSegments = window.location.pathname.split('/').filter(Boolean);
+          const repo = (pathSegments.length > 0 && !pathSegments[0].endsWith('.html'))
+            ? pathSegments[0]
+            : `${owner}.github.io`;
+
+          const rootResp = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents`);
+          if (!rootResp.ok) throw new Error('API ' + rootResp.status);
+          const rootItems = await rootResp.json();
+          if (!Array.isArray(rootItems)) throw new Error('Invalid contents');
+
+          const isAudioFile = (name) => /\.(wav|mp3|ogg|m4a)$/i.test(name);
+
+          // 1. 尋找名為 audio (不分大小寫) 的資料夾
+          const audioDir = rootItems.find(item => item.type === 'dir' && item.name.toLowerCase() === 'audio');
+          if (audioDir) {
+            const dirResp = await fetch(audioDir.url);
+            if (dirResp.ok) {
+              const dirFiles = await dirResp.json();
+              if (Array.isArray(dirFiles)) {
+                dirFiles.forEach(f => {
+                  if (f.type === 'file' && isAudioFile(f.name)) {
+                    const matched = matchInstrumentByFilename(f.name);
+                    if (matched && !this.githubDiscoveredUrls.has(matched.id)) {
+                      this.githubDiscoveredUrls.set(matched.id, `./${audioDir.name}/${encodeURIComponent(f.name)}`);
+                    }
+                  }
+                });
+              }
+            }
+          }
+
+          // 2. 若部分或全部音檔直接上傳在儲存庫根目錄（未放進 audio 資料夾），也一併自動配對
+          rootItems.forEach(f => {
+            if (f.type === 'file' && isAudioFile(f.name)) {
+              const matched = matchInstrumentByFilename(f.name);
+              if (matched && !this.githubDiscoveredUrls.has(matched.id)) {
+                this.githubDiscoveredUrls.set(matched.id, `./${encodeURIComponent(f.name)}`);
+              }
+            }
+          });
+
+          const count = this.githubDiscoveredUrls.size;
+          if (count > 0) {
+            if (dotEl) {
+              dotEl.classList.remove('bg-amber-400', 'bg-rose-400');
+              dotEl.classList.add('bg-emerald-400');
+            }
+            if (txtEl) txtEl.textContent = `管弦樂庫：已連接 ${count} / 24 個雲端音檔`;
+          } else {
+            if (dotEl) {
+              dotEl.classList.remove('bg-amber-400', 'bg-emerald-400');
+              dotEl.classList.add('bg-rose-400');
+            }
+            if (txtEl) txtEl.textContent = '管弦樂庫：未在儲存庫找到音檔（請確認 audio 資料夾）';
+          }
+        } catch (_) {
+          if (txtEl) txtEl.textContent = '管弦樂庫：標準路徑待命（點擊試聽驗證）';
+        }
       }
 
       ensureContext() {
@@ -1026,25 +1121,12 @@
         this.localAudioUrls.forEach(url => URL.revokeObjectURL(url));
         this.localAudioUrls.clear();
 
-        // 依英文名稱長度由長到短排序，避免 "Clarinet" 誤配到 "Bass Clarinet"
-        const sortedInstruments = [...ORCHESTRAL_INSTRUMENTS].sort((a, b) => b.en.length - a.en.length);
         let matchedCount = 0;
-
         Array.from(fileList).forEach(file => {
-          const rawName = file.name.replace(/\.[^/.]+$/, '').toLowerCase().replace(/[_-]+/g, ' ');
-          for (const inst of sortedInstruments) {
-            if (this.localAudioUrls.has(inst.id)) continue;
-            const enLower = inst.en.toLowerCase();
-            const slugLower = inst.slug.toLowerCase().replace(/_/g, ' ');
-            if (
-              rawName.includes(inst.name) ||
-              rawName.includes(enLower) ||
-              rawName.includes(slugLower)
-            ) {
-              this.localAudioUrls.set(inst.id, URL.createObjectURL(file));
-              matchedCount++;
-              break;
-            }
+          const matched = matchInstrumentByFilename(file.name);
+          if (matched && !this.localAudioUrls.has(matched.id)) {
+            this.localAudioUrls.set(matched.id, URL.createObjectURL(file));
+            matchedCount++;
           }
         });
 
@@ -1074,7 +1156,10 @@
       // 播放原生 HTMLAudioElement（支援自動依序嘗試多組網址）並嚴格控制 20 秒淡出停止
       playHtmlAudio20Sec(urlCandidates, statusLabel, fallbackInst, attemptIdx = 0) {
         if (attemptIdx >= urlCandidates.length) {
-          this.playOrchestralSynthFallback20Sec(fallbackInst);
+          this.playOrchestralSynthFallback20Sec(
+            fallbackInst,
+            `找不到 ${fallbackInst.label} 的真實音檔（已嘗試 ./audio/${fallbackInst.slug}.wav 等路徑），已自動切換離線備援音色`
+          );
           return;
         }
 
@@ -1120,7 +1205,7 @@
         });
       }
 
-      // 播放管弦樂音檔（優先讀取 GitHub ./audio/ 資料夾內的 .wav / .mp3，或本機選取音檔）
+      // 播放管弦樂音檔（優先讀取本機選取音檔、GitHub 自動掃描結果、或多種常見相對路徑）
       playOrchestralTrack20Sec(instrumentObj, isHomePreview = false) {
         this.ensureContext();
         this.stopAll();
@@ -1129,7 +1214,7 @@
         if (this.orchestraSourceMode === 'local_folder' && this.localAudioUrls.has(instrumentObj.id)) {
           const localUrl = this.localAudioUrls.get(instrumentObj.id);
           const label = isHomePreview
-            ? `正在播放本機音檔：${instrumentObj.label}（滿 20 秒自動停止）`
+            ? `✅ 正在播放本機音檔：${instrumentObj.label}（滿 20 秒自動停止）`
             : '正在播放本機管弦樂實錄音檔（每題播放 20 秒）';
           const streamBadge = document.getElementById('orchestra-stream-badge');
           if (streamBadge) streamBadge.innerHTML = `<span class="text-emerald-300">📂 本機管弦樂實錄音檔播放中（20 秒）</span>`;
@@ -1137,21 +1222,39 @@
           return;
         }
 
-        // 2. GitHub Pages 同專案 ./audio/ 資料夾模式（自動支援 .wav 與 .mp3）
-        const candidates = [
+        // 2. GitHub Pages 自動掃描與多格式檔名相容候選清單
+        const candidates = [];
+        if (this.githubDiscoveredUrls.has(instrumentObj.id)) {
+          candidates.push(this.githubDiscoveredUrls.get(instrumentObj.id));
+        }
+        const enEncoded = encodeURIComponent(instrumentObj.en);
+        const nameEncoded = encodeURIComponent(instrumentObj.name);
+        candidates.push(
           `./audio/${instrumentObj.slug}.wav`,
-          `./audio/${instrumentObj.slug}.mp3`
-        ];
+          `./audio/${instrumentObj.slug}.WAV`,
+          `./audio/${instrumentObj.slug}.mp3`,
+          `./audio/${instrumentObj.slug}.MP3`,
+          `./audio/${enEncoded}.wav`,
+          `./audio/${enEncoded}.WAV`,
+          `./audio/${enEncoded}.mp3`,
+          `./audio/${nameEncoded}.wav`,
+          `./audio/${nameEncoded}.mp3`,
+          `./${instrumentObj.slug}.wav`,
+          `./${instrumentObj.slug}.mp3`
+        );
+
+        // 去除重複路徑
+        const uniqueCandidates = [...new Set(candidates)];
         const label = isHomePreview
-          ? `正在播放管弦樂音檔：${instrumentObj.label}（滿 20 秒自動停止）`
+          ? `✅ 正在播放真實管弦樂音檔：${instrumentObj.label}（滿 20 秒自動停止）`
           : '正在播放管弦樂團實錄音檔（每題播放 20 秒）';
         const streamBadge = document.getElementById('orchestra-stream-badge');
-        if (streamBadge) streamBadge.innerHTML = `<span class="text-emerald-300">🎻 管弦樂音色庫串流播放中（每題 20 秒）</span>`;
-        this.playHtmlAudio20Sec(candidates, label, instrumentObj);
+        if (streamBadge) streamBadge.innerHTML = `<span class="text-emerald-300">🎻 管弦樂音色庫實錄音檔播放中（每題播放 20 秒）</span>`;
+        this.playHtmlAudio20Sec(uniqueCandidates, label, instrumentObj);
       }
 
-      // 離線物理建模合成備援（當 ./audio/ 尚未放入音檔或測試離線環境時自動銜接，播放 20 秒）
-      playOrchestralSynthFallback20Sec(instrumentObj) {
+      // 離線物理建模合成備援（當真實音檔尚未讀取到時自動銜接，播放 20 秒）
+      playOrchestralSynthFallback20Sec(instrumentObj, customWarnMsg = '') {
         const ctx = this.ensureContext();
         this.stopAll();
 
@@ -1221,7 +1324,8 @@
           this.activeNodes.push(osc, subOsc, filter, gain);
         });
 
-        this.setPlaying(true, `正在播放離線合成備援音色（滿 20 秒自動停止）`);
+        const msg = customWarnMsg || `正在播放離線合成備援音色（滿 20 秒自動停止）`;
+        this.setPlaying(true, msg);
         this.start20SecondCountdownLoop(() => {
           this.stopAll();
         });
@@ -1231,7 +1335,8 @@
       preloadOrchestralInstrument(instrumentObj) {
         if (!instrumentObj) return;
         if (this.orchestraSourceMode === 'relative_audio') {
-          const pre = new Audio(`./audio/${instrumentObj.slug}.wav`);
+          const targetUrl = this.githubDiscoveredUrls.get(instrumentObj.id) || `./audio/${instrumentObj.slug}.wav`;
+          const pre = new Audio(targetUrl);
           pre.preload = 'metadata';
         }
       }
@@ -1245,12 +1350,10 @@
         const now = ctx.currentTime + 0.06;
 
         if (q.category === 'pitch') {
-          // 1. 音高題：先彈基準音 C4 (MIDI 60)，停頓後彈目標音（橫跨兩個八度 C3–C5）
           this.playPianoNote(60, now, 0.9, 0.85);
           this.playPianoNote(q.payload.targetMidi, now + 1.35, 1.45, 0.9);
           this.scheduleEnd(2.9, '正在播放：基準音 C4 (Do) → 目標音高');
         } else if (q.category === 'interval') {
-          // 2. 音程題：先旋律上行，再和聲齊響
           const { rootMidi, targetMidi } = q.payload;
           this.playPianoNote(rootMidi, now, 0.75, 0.85);
           this.playPianoNote(targetMidi, now + 0.82, 0.85, 0.88);
@@ -1258,10 +1361,8 @@
           this.playPianoNote(targetMidi, now + 2.05, 1.45, 0.85);
           this.scheduleEnd(3.65, '正在播放：旋律上行音程 → 和聲齊響');
         } else if (q.category === 'timbre') {
-          // 3. 管弦樂音色題：播放 20 秒真實音檔
           this.playOrchestralTrack20Sec(q.payload.instrument, false);
         } else if (q.category === 'rhythm') {
-          // 4. 節奏題：依拍號給予 4 拍(4/4)、5 拍(5/8) 或 7 拍(7/8) 預備拍 + 單小節鋼琴節奏
           const { meter, prepCount, unitSec, events } = q.payload;
           for (let b = 0; b < prepCount; b++) {
             this.playWoodblockTick(now + b * unitSec, b === 0);
@@ -1271,7 +1372,6 @@
           events.forEach(ev => {
             const evTime = barStart + ev.offset * unitSec;
             const evDur = Math.max(0.12, ev.dur * unitSec * 0.85);
-            // 第一拍 G4 強調小節重拍，次重拍(如 5/8 或 7/8 的分組重音)使用 E4，其餘使用 C4
             let pitch = 60;
             if (ev.offset === 0) pitch = 67;
             else if (ev.accent) pitch = 64;
@@ -1281,7 +1381,6 @@
           const totalDurSec = (prepCount + maxEndOffset) * unitSec + 0.35;
           this.scheduleEnd(totalDurSec, `正在播放：${prepCount} 拍預備拍 → ${meter} 拍題目節奏型`);
         } else if (q.category === 'chord') {
-          // 5. 和弦題：先向上分解琶音，再柱式齊響
           const { midis } = q.payload;
           midis.forEach((m, i) => {
             this.playPianoNote(m, now + i * 0.3, 1.15, 0.82);
@@ -1351,7 +1450,6 @@
 
     // 節奏題庫池：涵蓋 4/4 拍、5/8 拍（3+2 / 2+3）與 7/8 拍（2+2+3 / 3+2+2 / 2+3+2）
     const RHYTHM_POOL = [
-      // --- 4/4 拍 (4 拍四分音符基準) ---
       {
         id: 'r44_1',
         meter: '4/4',
@@ -1392,8 +1490,6 @@
         label: '[4/4 拍] 𝄽 | ♫ | ♩. ♪ （四分休止、二八分、附點四分＋八分）',
         events: [{ offset: 1, dur: 0.5 }, { offset: 1.5, dur: 0.5 }, { offset: 2, dur: 1.5 }, { offset: 3.5, dur: 0.5 }]
       },
-
-      // --- 5/8 拍 (5 拍八分音符基準) ---
       {
         id: 'r58_1',
         meter: '5/8',
@@ -1437,8 +1533,6 @@
         label: '[5/8 拍] ♫ | ♩ ♪ （2+3 分組：二八分、四分＋八分）',
         events: [{ offset: 0, dur: 1 }, { offset: 1, dur: 1 }, { offset: 2, dur: 2, accent: true }, { offset: 4, dur: 1 }]
       },
-
-      // --- 7/8 拍 (7 拍八分音符基準) ---
       {
         id: 'r78_1',
         meter: '7/8',
@@ -1549,7 +1643,7 @@
 
       if (category === 'interval') {
         const intervalObj = pickRandomItem(INTERVAL_POOL, item => item.label === prevCorrectKey);
-        const rootMidi = 60 + Math.floor(Math.random() * 8); // C4 ~ G4
+        const rootMidi = 60 + Math.floor(Math.random() * 8);
         const targetMidi = rootMidi + intervalObj.semitones;
         const { options, correctIndex } = buildFourOptions(
           intervalObj.label,
@@ -1570,7 +1664,6 @@
 
       if (category === 'timbre') {
         const inst = pickRandomItem(ORCHESTRAL_INSTRUMENTS, item => item.label === prevCorrectKey);
-        // 優先挑選同家族樂器作為干擾項，提升聽辨鑑別度
         const sameFamily = shuffleArray(
           ORCHESTRAL_INSTRUMENTS.filter(x => x.family === inst.family && x.id !== inst.id)
         ).slice(0, 2);
@@ -1618,7 +1711,7 @@
 
       // category === 'chord'
       const chordObj = pickRandomItem(CHORD_POOL, item => item.label === prevCorrectKey);
-      const rootMidi = 60 + Math.floor(Math.random() * 6); // C4 ~ F4
+      const rootMidi = 60 + Math.floor(Math.random() * 6);
       const midis = chordObj.intervals.map(iv => rootMidi + iv);
       const { options, correctIndex } = buildFourOptions(
         chordObj.label,
@@ -1637,7 +1730,6 @@
       };
     }
 
-    // 生成 50 題正式測驗試卷 (1-10音高, 11-20音程, 21-30管弦樂, 31-40節奏, 41-50和弦)
     function generateExamQuestions() {
       const plan = [
         { category: 'pitch',    count: 10 },
@@ -1658,7 +1750,6 @@
       return list;
     }
 
-    // 生成單一類別 20 題練習試卷
     function generatePracticeQuestions(category, count = 20) {
       const list = [];
       let prevKey = null;
@@ -1676,7 +1767,7 @@
     const audioEngine = new HybridMusicAudioEngine();
 
     const appState = {
-      mode: 'exam', // 'exam' | 'practice'
+      mode: 'exam',
       practiceCategory: 'pitch',
       studentId: '',
       studentName: '',
@@ -1761,7 +1852,7 @@
       fillBar.style.width = active ? `${Math.min(100, (elapsedSec / totalSec) * 100)}%` : '0%';
     };
 
-    // 首頁雙模式分頁切換（正式測驗 50 題 vs 分類練習 20 題）
+    // 首頁雙模式分頁切換
     const tabModeExam = document.getElementById('tab-mode-exam');
     const tabModePractice = document.getElementById('tab-mode-practice');
     const panelModeExam = document.getElementById('panel-mode-exam');
@@ -1912,7 +2003,6 @@
       showScreen(screenQuiz);
     }
 
-    // 渲染右側題目快速導覽網格
     function renderQuestionNav() {
       const container = document.getElementById('question-nav-groups');
       const total = appState.questions.length;
@@ -2007,7 +2097,6 @@
       document.getElementById('q-prompt-text').textContent = q.prompt;
       document.getElementById('q-sub-hint').textContent = q.hint;
 
-      // 管弦樂專屬 20 秒進度框顯示切換
       const orchBox = document.getElementById('orchestra-timer-box');
       if (q.category === 'timbre') {
         orchBox.classList.remove('hidden');
@@ -2019,7 +2108,6 @@
         orchBox.classList.add('hidden');
       }
 
-      // 渲染四個單選題選項
       const letters = ['A', 'B', 'C', 'D'];
       const selectedIdx = appState.userAnswers[idx];
       const optionsContainer = document.getElementById('options-container');
@@ -2061,7 +2149,6 @@
       renderQuestionNav();
     }
 
-    // 播放與停止題目音訊按鈕
     document.getElementById('btn-play-audio').addEventListener('click', () => {
       const q = appState.questions[appState.currentIndex];
       audioEngine.playQuestion(q);
@@ -2084,7 +2171,6 @@
       showScreen(screenLogin);
     });
 
-    // 鍵盤快捷鍵支援 (空白鍵播放/停止、1-4 選答、左右鍵換題)
     document.addEventListener('keydown', (e) => {
       if (screenQuiz.classList.contains('hidden')) return;
       if (!document.getElementById('modal-submit-confirm').classList.contains('hidden')) return;
@@ -2390,7 +2476,6 @@
       URL.revokeObjectURL(url);
     });
 
-    // 重新出題按鈕 & 返回首頁按鈕
     document.getElementById('btn-restart-exam').addEventListener('click', () => {
       startSession({
         mode: appState.mode,
@@ -2405,9 +2490,10 @@
       showScreen(screenLogin);
     });
 
-    // 頁面載入完成後初始化首頁下拉選單
+    // 頁面載入完成後初始化首頁下拉選單並自動掃描 GitHub 儲存庫音檔
     window.addEventListener('DOMContentLoaded', () => {
       initHomeInstrumentDropdown();
+      audioEngine.discoverGitHubAudioFiles();
     });
   </script>
 </body>
