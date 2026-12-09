@@ -86,10 +86,12 @@
                 <span id="piano-status-dot" class="w-2 h-2 rounded-full bg-indigo-400"></span>
                 <span id="piano-status-text">鋼琴音源：點擊試聽啟動平台鋼琴</span>
               </span>
-              <span id="orch-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold">
+              <button type="button" id="btn-open-orch-diag" title="點擊查看 24 項管弦樂音檔配對明細"
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-semibold transition">
                 <span id="orch-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
                 <span id="orch-status-text">管弦樂庫：等待連線檢測</span>
-              </span>
+                <span class="text-indigo-300 underline ml-1">明細</span>
+              </button>
             </div>
             <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
               音樂基礎與管弦聽力訓練測驗系統
@@ -668,7 +670,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 交卷確認視窗 (Custom Modal - 不使用 alert/confirm)                     -->
+  <!-- 交卷確認視窗 (Custom Modal)                                           -->
   <!-- ===================================================================== -->
   <div id="modal-submit-confirm" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
     <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-3xl p-6 shadow-2xl">
@@ -702,13 +704,33 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- 管弦樂音檔連線狀態診斷明細視窗                                        -->
+  <!-- ===================================================================== -->
+  <div id="modal-orch-diag" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="w-full max-w-2xl bg-slate-900 border border-slate-700 rounded-3xl p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">24 項管弦樂音色庫連線明細</h3>
+          <p id="diag-summary-subtitle" class="text-xs text-slate-400 mt-0.5">支援中英文混合檔名與任意資料夾層級自動掃描</p>
+        </div>
+        <button type="button" id="btn-close-orch-diag" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+          關閉
+        </button>
+      </div>
+      <div id="diag-instrument-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[55vh] overflow-y-auto pr-1 text-xs">
+        <!-- 由 JS 填入 24 項配對狀態 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- 核心聲學引擎（Salamander Grand Piano + 24種管弦樂庫）與完整測驗腳本     -->
   <!-- ===================================================================== -->
   <script>
     /**
      * 音樂基礎與管弦聽力訓練測驗系統
      * 1. 線上真實平台鋼琴音色引擎 (Salamander Grand Piano 全音域採樣 + 物理合成備援)
-     * 2. 24 種管弦樂團實錄音色庫播放引擎 (GitHub 儲存庫自動掃描多格式檔名相容 + 本機資料夾測試 + 20 秒嚴格計時)
+     * 2. 24 種管弦樂團實錄音色庫播放引擎 (GitHub 儲存庫遞迴掃描 + 中英文混合檔名相容 + 20 秒嚴格計時)
      * 3. 正式測驗模式 (50 題，每題 2 分) & 分類練習模式 (單科 20 題連練)
      */
 
@@ -737,7 +759,7 @@
       { id: 'violin',        name: '小提琴',       en: 'Violin',        slug: 'violin',        aliases: ['violin', '小提琴'], family: 'strings',    fallbackMidi: 69 },
       { id: 'viola',         name: '中提琴',       en: 'Viola',         slug: 'viola',         aliases: ['viola', '中提琴'], family: 'strings',    fallbackMidi: 60 },
       { id: 'cello',         name: '大提琴',       en: 'Cello',         slug: 'cello',         aliases: ['cello', 'violoncello', '大提琴'], family: 'strings',    fallbackMidi: 48 },
-      { id: 'contrabass',    name: '低音提琴',     en: 'Contrabass',    slug: 'contrabass',    aliases: ['contrabass', 'double bass', 'bass', '低音提琴'], family: 'strings',    fallbackMidi: 36 },
+      { id: 'contrabass',    name: '低音提琴',     en: 'Contrabass',    slug: 'contrabass',    aliases: ['contrabass', 'double bass', 'bass', '低音提琴', '低音大提琴'], family: 'strings',    fallbackMidi: 36 },
 
       // 敲擊樂器組 (Percussion)
       { id: 'timpani',       name: '定音鼓',       en: 'Timpani',       slug: 'timpani',       aliases: ['timpani', '定音鼓'], family: 'percussion', fallbackMidi: 43 },
@@ -764,7 +786,12 @@
     })();
 
     function matchInstrumentByFilename(filename) {
-      const clean = filename.replace(/\.[^/.]+$/, '').toLowerCase().replace(/[_-]+/g, ' ').trim();
+      const clean = filename
+        .replace(/\.[^/.]+$/, '')
+        .toLowerCase()
+        .replace(/[_()（）【】[\]\-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
       for (const rule of INSTRUMENT_MATCH_RULES) {
         if (clean.includes(rule.key)) {
           return rule.inst;
@@ -814,7 +841,8 @@
 
         // 管弦樂音源模式 ('relative_audio' 預設讀取 GitHub Pages 同專案音檔 | 'local_folder' 本機選取測試)
         this.orchestraSourceMode = 'relative_audio';
-        this.githubDiscoveredUrls = new Map(); // 自動掃描 GitHub 儲存庫得到的實際相對路徑
+        this.githubDiscoveredUrls = new Map();
+        this.githubDiscoveredRawPaths = new Map();
         this.localAudioUrls = new Map();
         this.activeHtmlAudio = null;
         this.orchestraRafId = null;
@@ -822,7 +850,7 @@
         this.orchestraDurationSec = 20;
       }
 
-      // 自動向 GitHub API 查詢目前網站儲存庫內實際上傳的音檔名稱（解決大小寫、空格、中文檔名或資料夾層級差異）
+      // 遞迴向 GitHub API 查詢整個儲存庫內所有子資料夾的音檔（支援任意嵌套資料夾與中英文混合檔名）
       async discoverGitHubAudioFiles() {
         const dotEl = document.getElementById('orch-status-dot');
         const txtEl = document.getElementById('orch-status-text');
@@ -838,45 +866,29 @@
         try {
           const owner = host.split('.')[0];
           const pathSegments = window.location.pathname.split('/').filter(Boolean);
-          const repo = (pathSegments.length > 0 && !pathSegments[0].endsWith('.html'))
-            ? pathSegments[0]
-            : `${owner}.github.io`;
-
-          const rootResp = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents`);
-          if (!rootResp.ok) throw new Error('API ' + rootResp.status);
-          const rootItems = await rootResp.json();
-          if (!Array.isArray(rootItems)) throw new Error('Invalid contents');
-
+          const isProjectSite = pathSegments.length > 0 && !pathSegments[0].endsWith('.html');
+          const repo = isProjectSite ? pathSegments[0] : `${owner}.github.io`;
+          const repoBasePath = isProjectSite ? `/${repo}/` : '/';
           const isAudioFile = (name) => /\.(wav|mp3|ogg|m4a)$/i.test(name);
 
-          // 1. 尋找名為 audio (不分大小寫) 的資料夾
-          const audioDir = rootItems.find(item => item.type === 'dir' && item.name.toLowerCase() === 'audio');
-          if (audioDir) {
-            const dirResp = await fetch(audioDir.url);
-            if (dirResp.ok) {
-              const dirFiles = await dirResp.json();
-              if (Array.isArray(dirFiles)) {
-                dirFiles.forEach(f => {
-                  if (f.type === 'file' && isAudioFile(f.name)) {
-                    const matched = matchInstrumentByFilename(f.name);
-                    if (matched && !this.githubDiscoveredUrls.has(matched.id)) {
-                      this.githubDiscoveredUrls.set(matched.id, `./${audioDir.name}/${encodeURIComponent(f.name)}`);
-                    }
+          // 使用 Git Trees Recursive API 一次取得儲存庫所有資料夾與檔案
+          const treeResp = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/HEAD?recursive=1`);
+          if (treeResp.ok) {
+            const treeData = await treeResp.json();
+            if (treeData && Array.isArray(treeData.tree)) {
+              treeData.tree.forEach(item => {
+                if (item.type === 'blob' && isAudioFile(item.path)) {
+                  const fileName = item.path.split('/').pop();
+                  const matched = matchInstrumentByFilename(fileName);
+                  if (matched && !this.githubDiscoveredUrls.has(matched.id)) {
+                    const encodedPath = item.path.split('/').map(seg => encodeURIComponent(seg)).join('/');
+                    this.githubDiscoveredUrls.set(matched.id, `${repoBasePath}${encodedPath}`);
+                    this.githubDiscoveredRawPaths.set(matched.id, item.path);
                   }
-                });
-              }
+                }
+              });
             }
           }
-
-          // 2. 若部分或全部音檔直接上傳在儲存庫根目錄（未放進 audio 資料夾），也一併自動配對
-          rootItems.forEach(f => {
-            if (f.type === 'file' && isAudioFile(f.name)) {
-              const matched = matchInstrumentByFilename(f.name);
-              if (matched && !this.githubDiscoveredUrls.has(matched.id)) {
-                this.githubDiscoveredUrls.set(matched.id, `./${encodeURIComponent(f.name)}`);
-              }
-            }
-          });
 
           const count = this.githubDiscoveredUrls.size;
           if (count > 0) {
@@ -890,7 +902,7 @@
               dotEl.classList.remove('bg-amber-400', 'bg-emerald-400');
               dotEl.classList.add('bg-rose-400');
             }
-            if (txtEl) txtEl.textContent = '管弦樂庫：未在儲存庫找到音檔（請確認 audio 資料夾）';
+            if (txtEl) txtEl.textContent = '管弦樂庫：未偵測到音檔（點擊查看明細）';
           }
         } catch (_) {
           if (txtEl) txtEl.textContent = '管弦樂庫：標準路徑待命（點擊試聽驗證）';
@@ -1153,14 +1165,19 @@
         this.orchestraRafId = requestAnimationFrame(tick);
       }
 
-      // 播放原生 HTMLAudioElement（支援自動依序嘗試多組網址）並嚴格控制 20 秒淡出停止
+      // 播放原生 HTMLAudioElement（立即顯示緩衝狀態，並嚴格控制 20 秒淡出停止）
       playHtmlAudio20Sec(urlCandidates, statusLabel, fallbackInst, attemptIdx = 0) {
         if (attemptIdx >= urlCandidates.length) {
           this.playOrchestralSynthFallback20Sec(
             fallbackInst,
-            `找不到 ${fallbackInst.label} 的真實音檔（已嘗試 ./audio/${fallbackInst.slug}.wav 等路徑），已自動切換離線備援音色`
+            `找不到 ${fallbackInst.label} 的真實音檔，已自動切換離線備援音色`
           );
           return;
+        }
+
+        // 第一時間顯示緩衝載入中提示，避免大體積 WAV 下載前畫面無反應
+        if (attemptIdx === 0) {
+          this.setPlaying(true, '⏳ 正在緩衝載入雲端管弦樂音檔（WAV 檔案較大請稍候 2–5 秒）...');
         }
 
         const url = urlCandidates[attemptIdx];
@@ -1201,11 +1218,14 @@
         }, { once: true });
 
         audio.play().catch(() => {
-          this.playHtmlAudio20Sec(urlCandidates, statusLabel, fallbackInst, attemptIdx + 1);
+          if (this.activeHtmlAudio === audio) {
+            this.activeHtmlAudio = null;
+            this.playHtmlAudio20Sec(urlCandidates, statusLabel, fallbackInst, attemptIdx + 1);
+          }
         });
       }
 
-      // 播放管弦樂音檔（優先讀取本機選取音檔、GitHub 自動掃描結果、或多種常見相對路徑）
+      // 播放管弦樂音檔（優先讀取本機選取音檔、GitHub 遞迴掃描結果、或中英文混合檔名候選路徑）
       playOrchestralTrack20Sec(instrumentObj, isHomePreview = false) {
         this.ensureContext();
         this.stopAll();
@@ -1222,28 +1242,30 @@
           return;
         }
 
-        // 2. GitHub Pages 自動掃描與多格式檔名相容候選清單
+        // 2. GitHub Pages 遞迴掃描結果 + 中英文混合檔名候選清單
         const candidates = [];
         if (this.githubDiscoveredUrls.has(instrumentObj.id)) {
           candidates.push(this.githubDiscoveredUrls.get(instrumentObj.id));
         }
-        const enEncoded = encodeURIComponent(instrumentObj.en);
-        const nameEncoded = encodeURIComponent(instrumentObj.name);
-        candidates.push(
-          `./audio/${instrumentObj.slug}.wav`,
-          `./audio/${instrumentObj.slug}.WAV`,
-          `./audio/${instrumentObj.slug}.mp3`,
-          `./audio/${instrumentObj.slug}.MP3`,
-          `./audio/${enEncoded}.wav`,
-          `./audio/${enEncoded}.WAV`,
-          `./audio/${enEncoded}.mp3`,
-          `./audio/${nameEncoded}.wav`,
-          `./audio/${nameEncoded}.mp3`,
-          `./${instrumentObj.slug}.wav`,
-          `./${instrumentObj.slug}.mp3`
-        );
+        const en = instrumentObj.en;
+        const zh = instrumentObj.name;
+        const slug = instrumentObj.slug;
+        const mixNames = [
+          slug,
+          en,
+          zh,
+          `${zh} ${en}`,
+          `${zh}_${en}`,
+          `${zh}-${en}`,
+          `${zh}(${en})`,
+          `${en} ${zh}`,
+          `${en}_${zh}`
+        ];
+        mixNames.forEach(base => {
+          const enc = encodeURIComponent(base);
+          candidates.push(`./audio/${enc}.wav`, `./audio/${enc}.WAV`, `./audio/${enc}.mp3`);
+        });
 
-        // 去除重複路徑
         const uniqueCandidates = [...new Set(candidates)];
         const label = isHomePreview
           ? `✅ 正在播放真實管弦樂音檔：${instrumentObj.label}（滿 20 秒自動停止）`
@@ -1334,9 +1356,8 @@
       // 背景預載下一題管弦樂音檔
       preloadOrchestralInstrument(instrumentObj) {
         if (!instrumentObj) return;
-        if (this.orchestraSourceMode === 'relative_audio') {
-          const targetUrl = this.githubDiscoveredUrls.get(instrumentObj.id) || `./audio/${instrumentObj.slug}.wav`;
-          const pre = new Audio(targetUrl);
+        if (this.orchestraSourceMode === 'relative_audio' && this.githubDiscoveredUrls.has(instrumentObj.id)) {
+          const pre = new Audio(this.githubDiscoveredUrls.get(instrumentObj.id));
           pre.preload = 'metadata';
         }
       }
@@ -1872,6 +1893,53 @@
       tabModeExam.className = 'py-3 px-4 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 font-bold text-sm sm:text-base transition flex items-center justify-center gap-2.5';
       panelModePractice.classList.remove('hidden');
       panelModeExam.classList.add('hidden');
+    });
+
+    // 首頁音檔連線狀態診斷明細視窗
+    const diagModal = document.getElementById('modal-orch-diag');
+    document.getElementById('btn-open-orch-diag').addEventListener('click', () => {
+      const grid = document.getElementById('diag-instrument-grid');
+      const sub = document.getElementById('diag-summary-subtitle');
+      const count = audioEngine.githubDiscoveredUrls.size;
+      sub.textContent = `目前在 GitHub 儲存庫自動配對到 ${count} / 24 個管弦樂音檔（支援中英文混合檔名）`;
+
+      grid.innerHTML = ORCHESTRAL_INSTRUMENTS.map(inst => {
+        const rawPath = audioEngine.githubDiscoveredRawPaths.get(inst.id);
+        const localUrl = audioEngine.localAudioUrls.get(inst.id);
+        if (localUrl) {
+          return `
+            <div class="p-2.5 rounded-xl bg-emerald-950/30 border border-emerald-500/30 flex items-center justify-between gap-2">
+              <span class="font-bold text-white">${inst.label}</span>
+              <span class="text-emerald-300 font-mono">✓ 本機音檔已載入</span>
+            </div>
+          `;
+        }
+        if (rawPath) {
+          return `
+            <div class="p-2.5 rounded-xl bg-emerald-950/30 border border-emerald-500/30 flex flex-col gap-0.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white">${inst.label}</span>
+                <span class="text-emerald-300 font-bold">✓ 已連接</span>
+              </div>
+              <span class="text-[11px] text-slate-400 font-mono truncate" title="${rawPath}">${rawPath}</span>
+            </div>
+          `;
+        }
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col gap-0.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-300">${inst.label}</span>
+              <span class="text-amber-400">待確認（將嘗試 ./audio/${inst.slug}.wav）</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      diagModal.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-close-orch-diag').addEventListener('click', () => {
+      diagModal.classList.add('hidden');
     });
 
     // 首頁試聽控制與管弦樂音源模式切換
@@ -2490,7 +2558,7 @@
       showScreen(screenLogin);
     });
 
-    // 頁面載入完成後初始化首頁下拉選單並自動掃描 GitHub 儲存庫音檔
+    // 頁面載入完成後初始化首頁下拉選單並自動遞迴掃描 GitHub 儲存庫音檔
     window.addEventListener('DOMContentLoaded', () => {
       initHomeInstrumentDropdown();
       audioEngine.discoverGitHubAudioFiles();
